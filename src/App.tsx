@@ -1,14 +1,18 @@
-import React, { useState, useEffect } from 'react';
-import { LanguageProvider } from './context/LanguageContext';
+import React, { useState, useCallback, useEffect } from 'react';
+import { ShieldAlert } from 'lucide-react';
+import { AnimatePresence, MotionConfig, motion } from 'framer-motion';
+import './components/kiosk/kiosk.css';
+import { LanguageProvider, useLanguage } from './context/LanguageContext';
 import { VoiceProvider } from './context/VoiceContext';
-import { NavigationProvider } from './context/NavigationContext';
+import { NavigationProvider, useNavigation } from './context/NavigationContext';
 import { AuthProvider } from './context/AuthContext';
-import { Header } from './components/common/Header';
-import { NavigationSidebar, TabKey, TAB_LABELS } from './components/common/NavigationSidebar';
-import { AboutModule } from './components/modules/AboutModule';
+import { kioskConfig } from './config/kiosk';
+import { KioskHome, KioskScreen, KIOSK_SCREEN_LABELS } from './components/kiosk/KioskHome';
+import { KioskTopBar } from './components/kiosk/KioskTopBar';
+import { IdlePromptModal } from './components/kiosk/IdlePromptModal';
+import { useKioskIdle } from './components/kiosk/useKioskIdle';
 import { QRHandoffModal } from './components/common/QRHandoffModal';
 import { EmergencySOSModal } from './components/modules/EmergencySOSModal';
-import { HomeModule } from './components/modules/HomeModule';
 import { CampusMap2D } from './components/navigation/CampusMap2D';
 import { AIChatKiosk } from './components/ai/AIChatKiosk';
 import { FacultyFinderModule } from './components/modules/FacultyFinderModule';
@@ -17,132 +21,257 @@ import { HostelModule } from './components/modules/HostelModule';
 import { AdmissionsModule } from './components/modules/AdmissionsModule';
 import { EventsModule } from './components/modules/EventsModule';
 import { StudentParentGuideModule } from './components/modules/StudentParentGuideModule';
+import { AboutModule } from './components/modules/AboutModule';
 import { AnalyticsDashboard } from './components/modules/AnalyticsDashboard';
 import { AdminDashboard } from './components/admin/AdminDashboard';
 
-const AppContent: React.FC = () => {
-    const [activeTab, updateActiveTab] = useState<TabKey>(new URLSearchParams(window.location.search).has('to') ? 'navigation' : 'home');
-    const [menuOpen, setMenuOpen] = useState(false);
-    useEffect(() => {
-        if (!menuOpen) return;
-        const closeOnEscape = (event: KeyboardEvent) => { if (event.key === 'Escape') setMenuOpen(false); };
-        window.addEventListener('keydown', closeOnEscape);
-        return () => window.removeEventListener('keydown', closeOnEscape);
-    }, [menuOpen]);
-    const setActiveTab = (tab: TabKey) => { updateActiveTab(tab); setMenuOpen(false); window.scrollTo(0, 0); };
+const DECOR_IDLE_PAUSE_MS = 20000;
+
+const KioskShell: React.FC = () => {
+    const { currentLanguage, setLanguage } = useLanguage();
+    const { isQRModalOpen, setQRModalOpen, clearRoute } = useNavigation();
+
+    const [history, setHistory] = useState<KioskScreen[]>(() =>
+        new URLSearchParams(window.location.search).has('to')
+            ? ['home', 'navigation']
+            : ['home']
+    );
     const [isEmergencyModalOpen, setEmergencyModalOpen] = useState(false);
+    const [highContrast, setHighContrast] = useState(false);
+    const [searchDraft, setSearchDraft] = useState('');
+    const [isDecorIdle, setIsDecorIdle] = useState(false);
+
+    useEffect(() => {
+        if (currentLanguage !== kioskConfig.defaultLanguage) {
+            setLanguage(kioskConfig.defaultLanguage);
+        }
+        // Apply configured default language only on initial mount.
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, []);
+
+    const currentScreen = history[history.length - 1];
+    const isHome = currentScreen === 'home';
+
+    const navigateTo = useCallback((screen: KioskScreen) => {
+        setHistory(prev => {
+            if (screen === 'home') return ['home'];
+            if (prev[prev.length - 1] === screen) return prev;
+            return [...prev, screen];
+        });
+        window.scrollTo(0, 0);
+    }, []);
+
+    const goBack = useCallback(() => {
+        setHistory(prev => (prev.length > 1 ? prev.slice(0, -1) : ['home']));
+        window.scrollTo(0, 0);
+    }, []);
+
+    const goHome = useCallback(() => {
+        setHistory(['home']);
+        setEmergencyModalOpen(false);
+        setQRModalOpen(false);
+        window.scrollTo(0, 0);
+    }, [setQRModalOpen]);
+
+    const handleIdleReset = useCallback(() => {
+        setHistory(['home']);
+        setEmergencyModalOpen(false);
+        setQRModalOpen(false);
+        setSearchDraft('');
+        setHighContrast(false);
+        setLanguage(kioskConfig.defaultLanguage);
+        sessionStorage.removeItem('campus-prompt');
+        clearRoute();
+        window.scrollTo(0, 0);
+    }, [clearRoute, setLanguage, setQRModalOpen]);
+
+    const hasActiveSession =
+        !isHome ||
+        isEmergencyModalOpen ||
+        isQRModalOpen ||
+        searchDraft.length > 0 ||
+        highContrast ||
+        currentLanguage !== kioskConfig.defaultLanguage;
+
+    const {
+        isPromptOpen,
+        secondsRemaining,
+        confirmStillHere,
+        resetNow,
+    } = useKioskIdle({
+        enabled: hasActiveSession,
+        idleTimeoutSeconds: kioskConfig.idleTimeoutSeconds,
+        countdownSeconds: kioskConfig.idlePromptCountdownSeconds,
+        onReset: handleIdleReset,
+    });
+
+    // Pause decorative marquee motion when the kiosk sits untouched or during idle prompt
+    useEffect(() => {
+        let timer: ReturnType<typeof setTimeout> | null = null;
+        const resetDecorTimer = () => {
+            setIsDecorIdle(false);
+            if (timer) clearTimeout(timer);
+            timer = setTimeout(() => setIsDecorIdle(true), DECOR_IDLE_PAUSE_MS);
+        };
+
+        resetDecorTimer();
+        const events: (keyof WindowEventMap)[] = ['pointerdown', 'keydown', 'touchstart', 'mousemove'];
+        events.forEach(evt => window.addEventListener(evt, resetDecorTimer, { passive: true }));
+
+        return () => {
+            if (timer) clearTimeout(timer);
+            events.forEach(evt => window.removeEventListener(evt, resetDecorTimer));
+        };
+    }, []);
+
+    const idleDecorPaused = isPromptOpen || isDecorIdle;
 
     return (
-        <div className={`product-app ${menuOpen ? 'menu-open' : ''}`}>
-            {/* PHYSICAL KIOSK DISPLAY MONITOR BEZEL FRAME */}
-            <div className="product-layout">
-                <NavigationSidebar activeTab={activeTab} setActiveTab={setActiveTab} />
-                {menuOpen && <button className="menu-overlay" onClick={() => setMenuOpen(false)} aria-label="Close navigation" />}
-                <div className="product-workspace">
-                {/* Official RMK Kiosk Header */}
-                <Header
-                    activeTab={activeTab}
-                    setActiveTab={setActiveTab}
-                    onEmergencyClick={() => setEmergencyModalOpen(true)}
-                    onMenuClick={() => setMenuOpen(prev => !prev)}
-                />
+        <div
+            className={`kiosk-shell mode-${kioskConfig.mode} ${highContrast ? 'kiosk-a11y' : ''}`}
+            data-kiosk-mode={kioskConfig.mode}
+            data-kiosk-orientation={kioskConfig.orientation}
+        >
+            <AnimatePresence mode="wait">
+                {isHome ? (
+                    <motion.div
+                        key="kiosk-home"
+                        className="kiosk-screen-frame"
+                        initial={{ opacity: 0 }}
+                        animate={{ opacity: 1 }}
+                        exit={{ opacity: 0 }}
+                        transition={{ duration: 0.2 }}
+                    >
+                        <KioskHome
+                            onNavigate={navigateTo}
+                            highContrast={highContrast}
+                            onToggleHighContrast={() => setHighContrast(prev => !prev)}
+                            orientation={kioskConfig.orientation}
+                            searchDraft={searchDraft}
+                            onSearchDraftChange={setSearchDraft}
+                            idlePaused={idleDecorPaused}
+                        />
+                    </motion.div>
+                ) : (
+                    <motion.div
+                        key={`kiosk-module-${currentScreen}`}
+                        className="kiosk-module-screen"
+                        initial={{ opacity: 0, y: 10 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        exit={{ opacity: 0, y: -6 }}
+                        transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
+                    >
+                        <KioskTopBar
+                            isHome={false}
+                            screenTitle={KIOSK_SCREEN_LABELS[currentScreen]}
+                            canGoBack={history.length > 1}
+                            onBack={goBack}
+                            onHome={goHome}
+                            highContrast={highContrast}
+                            onToggleHighContrast={() => setHighContrast(prev => !prev)}
+                        />
 
-                {/* Main Kiosk Body */}
-                <div className="product-body">
-                    {/* Left Touch Kiosk Navigation Sidebar */}
+                        <main id="main-content" className="kiosk-module-content">
+                            {currentScreen === 'navigation' && (
+                                <div className="kiosk-module-inner max-w-7xl mx-auto">
+                                    <CampusMap2D />
+                                </div>
+                            )}
+                            {currentScreen === 'ai' && (
+                                <div className="kiosk-module-inner max-w-6xl mx-auto">
+                                    <AIChatKiosk onNavigateToMap={() => navigateTo('navigation')} />
+                                </div>
+                            )}
+                            {currentScreen === 'faculty' && (
+                                <div className="kiosk-module-inner max-w-6xl mx-auto">
+                                    <FacultyFinderModule onNavigateToMap={() => navigateTo('navigation')} />
+                                </div>
+                            )}
+                            {currentScreen === 'bus' && (
+                                <div className="kiosk-module-inner max-w-6xl mx-auto">
+                                    <BusManagementModule />
+                                </div>
+                            )}
+                            {currentScreen === 'hostel' && (
+                                <div className="kiosk-module-inner max-w-6xl mx-auto">
+                                    <HostelModule />
+                                </div>
+                            )}
+                            {currentScreen === 'admissions' && (
+                                <div className="kiosk-module-inner max-w-6xl mx-auto">
+                                    <AdmissionsModule />
+                                </div>
+                            )}
+                            {currentScreen === 'events' && (
+                                <div className="kiosk-module-inner max-w-6xl mx-auto">
+                                    <EventsModule onNavigateToMap={() => navigateTo('navigation')} />
+                                </div>
+                            )}
+                            {currentScreen === 'guide' && (
+                                <div className="kiosk-module-inner max-w-6xl mx-auto">
+                                    <StudentParentGuideModule />
+                                </div>
+                            )}
+                            {currentScreen === 'about' && (
+                                <div className="kiosk-module-inner max-w-6xl mx-auto">
+                                    <AboutModule onSelectTab={navigateTo} />
+                                </div>
+                            )}
+                            {currentScreen === 'analytics' && (
+                                <div className="kiosk-module-inner max-w-6xl mx-auto">
+                                    <AnalyticsDashboard />
+                                </div>
+                            )}
+                            {currentScreen === 'admin' && (
+                                <div className="kiosk-module-inner max-w-6xl mx-auto">
+                                    <AdminDashboard />
+                                </div>
+                            )}
+                        </main>
+                    </motion.div>
+                )}
+            </AnimatePresence>
 
-                    {/* Main Content View Area */}
-                    <main id="main-content" className="product-content">
-                        {activeTab !== 'home' && <div className="module-intro"><p className="eyebrow">YOUR CAMPUS COMPANION</p><h1>{TAB_LABELS[activeTab]}</h1><p>Explore the information and services that make your campus visit easier.</p></div>}
-                        {activeTab === 'about' && <AboutModule onSelectTab={setActiveTab} />}
-                        {activeTab === 'home' && <HomeModule onSelectTab={setActiveTab} />}
+            {/* Fixed Emergency SOS Button (always visible) */}
+            <button
+                type="button"
+                onClick={() => setEmergencyModalOpen(true)}
+                className="kiosk-sos-fab"
+                aria-label="Emergency SOS"
+            >
+                <ShieldAlert size={26} aria-hidden="true" />
+                <span>Emergency SOS</span>
+            </button>
 
-                        {activeTab === 'navigation' && (
-                            <div className="space-y-6 max-w-7xl mx-auto">
-                                <CampusMap2D />
-                            </div>
-                        )}
-
-                        {activeTab === 'ai' && (
-                            <div className="max-w-6xl mx-auto">
-                                <AIChatKiosk onNavigateToMap={() => setActiveTab('navigation')} />
-                            </div>
-                        )}
-
-                        {activeTab === 'faculty' && (
-                            <div className="max-w-6xl mx-auto">
-                                <FacultyFinderModule onNavigateToMap={() => setActiveTab('navigation')} />
-                            </div>
-                        )}
-
-                        {activeTab === 'bus' && (
-                            <div className="max-w-6xl mx-auto">
-                                <BusManagementModule />
-                            </div>
-                        )}
-
-                        {activeTab === 'hostel' && (
-                            <div className="max-w-6xl mx-auto">
-                                <HostelModule />
-                            </div>
-                        )}
-
-                        {activeTab === 'admissions' && (
-                            <div className="max-w-6xl mx-auto">
-                                <AdmissionsModule />
-                            </div>
-                        )}
-
-                        {activeTab === 'events' && (
-                            <div className="max-w-6xl mx-auto">
-                                <EventsModule onNavigateToMap={() => setActiveTab('navigation')} />
-                            </div>
-                        )}
-
-                        {activeTab === 'guide' && (
-                            <div className="max-w-6xl mx-auto">
-                                <StudentParentGuideModule />
-                            </div>
-                        )}
-
-                        {activeTab === 'analytics' && (
-                            <div className="max-w-6xl mx-auto">
-                                <AnalyticsDashboard />
-                            </div>
-                        )}
-
-                        {activeTab === 'admin' && (
-                            <div className="max-w-6xl mx-auto">
-                                <AdminDashboard />
-                            </div>
-                        )}
-                    </main>
-                </div>
-                </div>
-
-                {/* Global Modals */}
-                <QRHandoffModal />
-                <EmergencySOSModal
-                    isOpen={isEmergencyModalOpen}
-                    onClose={() => setEmergencyModalOpen(false)}
-                    onNavigateToMap={() => setActiveTab('navigation')}
-                />
-            </div>
+            <QRHandoffModal />
+            <EmergencySOSModal
+                isOpen={isEmergencyModalOpen}
+                onClose={() => setEmergencyModalOpen(false)}
+                onNavigateToMap={() => navigateTo('navigation')}
+            />
+            <IdlePromptModal
+                isOpen={isPromptOpen}
+                secondsRemaining={secondsRemaining}
+                onContinue={confirmStillHere}
+                onResetNow={resetNow}
+            />
         </div>
     );
 };
 
 export const App: React.FC = () => {
     return (
-        <LanguageProvider>
-            <VoiceProvider>
-                <NavigationProvider>
-                    <AuthProvider>
-                        <AppContent />
-                    </AuthProvider>
-                </NavigationProvider>
-            </VoiceProvider>
-        </LanguageProvider>
+        <MotionConfig reducedMotion="user">
+            <LanguageProvider>
+                <VoiceProvider>
+                    <NavigationProvider>
+                        <AuthProvider>
+                            <KioskShell />
+                        </AuthProvider>
+                    </NavigationProvider>
+                </VoiceProvider>
+            </LanguageProvider>
+        </MotionConfig>
     );
 };
 

@@ -1,0 +1,1370 @@
+/* RMK Campus Kiosk – Pure White & Official RMK Green Signage
+   Sampled from rmkec.ac.in: #009e7d (adjusted to #00765d for WCAG AA 5.60:1 on #FFFFFF)
+   Heading green: #004939 (10.44:1 on #FFFFFF) | SOS red: #b71c1c (6.57:1) */
+
+.kiosk-shell {
+    --rmk-white: #ffffff;
+    --rmk-green: #00765d;
+    --rmk-green-dark: #004939;
+    --rmk-green-tint: #f2f8f6;
+    --rmk-sos: #b71c1c;
+    --rmk-sos-hover: #8e1515;
+
+    min-height: 100dvh;
+    width: 100%;
+    background: var(--rmk-white);
+    color: var(--rmk-green-dark);
+    font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+    font-size: 20px;
+    line-height: 1.4;
+    display: flex;
+    flex-direction: column;
+}
+
+.kiosk-shell h1,
+.kiosk-shell h2,
+.kiosk-shell h3,
+.kiosk-brand-text strong,
+.kiosk-events-status {
+    font-family: 'Space Grotesk', system-ui, sans-serif;
+    color: var(--rmk-green-dark);
+}
+
+.kiosk-screen-frame {
+    width: 100%;
+    min-height: 100dvh;
+    display: flex;
+    flex-direction: column;
+}
+
+.kiosk-shell.kiosk-a11y {
+    --rmk-green: #005a47;
+    --rmk-green-dark: #003328;
+    --rmk-green-tint: #e8f3ef;
+    font-size: 22px;
+}
+
+.kiosk-shell button:focus-visible,
+.kiosk-shell input:focus-visible,
+.kiosk-shell a:focus-visible,
+.kiosk-shell select:focus-visible {
+    outline: 3px solid var(--rmk-green-dark);
+    outline-offset: 3px;
+}
+
+/* Core Button Patterns: Green Fill + White Text, or Green Outline + Green Text */
+.kiosk-btn-fill {
+    min-height: 56px;
+    min-width: 56px;
+    padding: 0 18px;
+    border-radius: 6px;
+    border: 2px solid var(--rmk-green);
+    background: var(--rmk-green);
+    color: var(--rmk-white);
+    font-size: 20px;
+    font-weight: 600;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    cursor: pointer;
+    transition: background-color 0.15s ease, border-color 0.15s ease;
+    white-space: nowrap;
+}
+
+.kiosk-btn-fill:hover:not(:disabled) {
+    background: var(--rmk-green-dark);
+    border-color: var(--rmk-green-dark);
+}
+
+.kiosk-btn-fill:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+}
+
+.kiosk-btn-outline {
+    min-height: 56px;
+    min-width: 56px;
+    padding: 0 18px;
+    border-radius: 6px;
+    border: 2px solid var(--rmk-green);
+    background: var(--rmk-white);
+    color: var(--rmk-green-dark);
+    font-size: 20px;
+    font-weight: 600;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    cursor: pointer;
+    transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+    white-space: nowrap;
+}
+
+.kiosk-btn-outline:hover:not(:disabled) {
+    background: var(--rmk-green-tint);
+    border-color: var(--rmk-green-dark);
+}
+
+.kiosk-btn-outline:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+}
+
+.kiosk-action-btn {
+    min-height: 56px;
+    min-width: 56px;
+    padding: 0 16px;
+    border-radius: 6px;
+    border: 2px solid var(--rmk-green);
+    background: var(--rmk-white);
+    color: var(--rmk-green-dark);
+    font-size: 18px;
+    font-weight: 600;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    cursor: pointer;
+    transition: background-color 0.15s ease, border-color 0.15s ease;
+    white-space: nowrap;
+}
+
+.kiosk-action-btn:hover:not(:disabled) {
+    background: var(--rmk-green-tint);
+    border-color: var(--rmk-green-dark);
+}
+
+.kiosk-action-btn:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+}
+
+/* Top Bar */
+.kiosk-topbar {
+    flex-shrink: 0;
+    position: sticky;
+    top: 0;
+    z-index: 30;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    padding: 6px 20px;
+    background: var(--rmk-white);
+    border-bottom: 2px solid var(--rmk-green);
+}
+
+.kiosk-topbar-left,
+.kiosk-topbar-right {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+}
+
+.kiosk-nav-controls {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-shrink: 0;
+}
+
+.kiosk-home-btn {
+    background: var(--rmk-green);
+    color: var(--rmk-white);
+    border-color: var(--rmk-green);
+}
+
+.kiosk-home-btn:hover:not(:disabled) {
+    background: var(--rmk-green-dark);
+    border-color: var(--rmk-green-dark);
+    color: var(--rmk-white);
+}
+
+.kiosk-brand-btn {
+    min-height: 56px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    text-align: left;
+    background: transparent;
+    border: none;
+    padding: 2px 6px;
+    border-radius: 6px;
+    color: var(--rmk-green-dark);
+    min-width: 0;
+    cursor: pointer;
+}
+
+.kiosk-crest {
+    width: 44px;
+    height: 50px;
+    object-fit: contain;
+    flex-shrink: 0;
+}
+
+.kiosk-brand-text {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+}
+
+.kiosk-brand-text strong {
+    font-size: 21px;
+    font-weight: 700;
+    line-height: 1.15;
+    color: var(--rmk-green-dark);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.kiosk-brand-text small {
+    font-size: 16px;
+    color: var(--rmk-green);
+    font-weight: 500;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.kiosk-clock {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    padding: 0 14px;
+    border-right: 2px solid var(--rmk-green);
+    flex-shrink: 0;
+}
+
+.kiosk-clock-time {
+    font-size: 20px;
+    font-weight: 700;
+    color: var(--rmk-green-dark);
+    font-variant-numeric: tabular-nums;
+    line-height: 1.15;
+}
+
+.kiosk-clock-date {
+    font-size: 15px;
+    color: var(--rmk-green);
+    font-weight: 500;
+    white-space: nowrap;
+}
+
+.kiosk-util-btn.is-active {
+    background: var(--rmk-green);
+    color: var(--rmk-white);
+    border-color: var(--rmk-green-dark);
+}
+
+/* Home Screen Split Layout (30% Left / 70% Right) */
+.kiosk-home-screen {
+    height: 100dvh;
+    max-height: 100dvh;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    background: var(--rmk-white);
+    color-scheme: light;
+}
+
+.kiosk-home-main {
+    flex: 1;
+    min-height: 0;
+    display: grid;
+    grid-template-columns: minmax(250px, 30%) minmax(0, 1fr);
+    gap: 16px;
+    padding: 12px 20px;
+    width: 100%;
+    max-width: 1680px;
+    margin: 0 auto;
+}
+
+.kiosk-left-rail {
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 10px;
+}
+
+.kiosk-access-stack {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.kiosk-rail-btn {
+    width: 100%;
+    min-height: 56px;
+    justify-content: flex-start;
+    padding: 0 14px;
+    font-size: 20px;
+}
+
+.kiosk-rail-icon {
+    flex-shrink: 0;
+}
+
+/* Bottom-Left Assistant Slideshow Panel */
+.kiosk-assistant-panel {
+    position: relative;
+    flex: 1;
+    min-height: 148px;
+    border-radius: 8px;
+    border: 2px solid var(--rmk-green);
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    padding: 14px;
+    background: var(--rmk-green-dark);
+}
+
+.kiosk-assistant-bg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center 40%;
+    z-index: 0;
+    opacity: 0;
+    transition: opacity 0.45s ease;
+}
+
+.kiosk-assistant-bg.is-active {
+    opacity: 1;
+}
+
+.kiosk-assistant-bg.is-instant {
+    transition: none;
+}
+
+.kiosk-assistant-scrim {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    background: rgba(0, 38, 29, 0.82);
+}
+
+.kiosk-assistant-content {
+    position: relative;
+    z-index: 2;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.kiosk-assistant-content h2 {
+    margin: 0;
+    font-size: 22px;
+    font-weight: 700;
+    line-height: 1.2;
+    color: var(--rmk-white);
+}
+
+.kiosk-ask-bar {
+    min-height: 58px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: var(--rmk-white);
+    border: 2px solid var(--rmk-green);
+    border-radius: 6px;
+    padding: 2px 2px 2px 12px;
+}
+
+.kiosk-ask-icon {
+    color: var(--rmk-green);
+    flex-shrink: 0;
+}
+
+.kiosk-ask-input {
+    flex: 1;
+    min-width: 0;
+    min-height: 52px;
+    background: transparent;
+    border: none;
+    outline: none;
+    color: var(--rmk-green-dark);
+    font-size: 20px;
+}
+
+.kiosk-ask-input::placeholder {
+    color: var(--rmk-green);
+    opacity: 0.88;
+}
+
+.kiosk-ask-submit {
+    min-height: 52px;
+    padding: 0 16px;
+}
+
+/* Right (~70% Full-Height) Campus Events Slideshow */
+.kiosk-right-stage {
+    min-height: 0;
+    display: flex;
+}
+
+.kiosk-events-stage {
+    width: 100%;
+    height: 100%;
+    min-height: 0;
+    background: var(--rmk-white);
+    border: 2px solid var(--rmk-green);
+    border-radius: 8px;
+    padding: 24px 28px 18px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 16px;
+}
+
+.kiosk-events-stage-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding-bottom: 12px;
+    border-bottom: 2px solid var(--rmk-green);
+    flex-shrink: 0;
+}
+
+.kiosk-events-status {
+    margin: 0;
+    font-size: 24px;
+    font-weight: 700;
+    color: var(--rmk-green-dark);
+}
+
+.kiosk-events-count {
+    font-size: 20px;
+    font-weight: 600;
+    color: var(--rmk-green);
+    font-variant-numeric: tabular-nums;
+}
+
+.kiosk-events-slide-viewport {
+    flex: 1;
+    min-height: 0;
+    display: flex;
+}
+
+.kiosk-event-slide-card {
+    width: 100%;
+    height: 100%;
+    background: var(--rmk-white);
+    border: 2px solid transparent;
+    border-radius: 6px;
+    padding: 16px 8px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: flex-start;
+    text-align: left;
+    gap: 16px;
+    cursor: pointer;
+    color: var(--rmk-green-dark);
+    transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+
+.kiosk-event-slide-card:hover {
+    background: var(--rmk-green-tint);
+    border-color: var(--rmk-green);
+}
+
+.kiosk-event-category {
+    display: inline-block;
+    padding: 6px 14px;
+    border-radius: 6px;
+    background: var(--rmk-green);
+    color: var(--rmk-white);
+    font-size: 20px;
+    font-weight: 600;
+}
+
+.kiosk-event-slide-title {
+    margin: 0;
+    font-family: 'Space Grotesk', system-ui, sans-serif;
+    font-size: clamp(32px, 2.7vw, 42px);
+    font-weight: 700;
+    line-height: 1.15;
+    color: var(--rmk-green-dark);
+}
+
+.kiosk-event-slide-details {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px 28px;
+    font-size: 20px;
+    font-weight: 600;
+    color: var(--rmk-green);
+}
+
+.kiosk-event-slide-details > span {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.kiosk-event-date-badge {
+    min-width: 88px;
+    min-height: 104px;
+    padding: 8px 12px;
+    flex-direction: column;
+    justify-content: center;
+    gap: 0 !important;
+    border: 2px solid var(--rmk-green);
+    border-radius: 8px;
+    background: var(--rmk-green-tint);
+    color: var(--rmk-green-dark);
+    line-height: 1.15;
+    text-align: center;
+}
+
+.kiosk-event-date-month,
+.kiosk-event-date-year {
+    color: var(--rmk-green-dark);
+    font-size: 20px;
+    font-weight: 600;
+}
+
+.kiosk-event-date-badge strong {
+    color: var(--rmk-green-dark);
+    font-size: 30px;
+    font-variant-numeric: tabular-nums;
+}
+
+.kiosk-event-slide-desc {
+    margin: 0;
+    font-size: 21px;
+    line-height: 1.45;
+    color: var(--rmk-green-dark);
+    max-width: 64ch;
+}
+
+.kiosk-event-slide-cta {
+    display: inline-flex;
+    align-items: center;
+    min-height: 56px;
+    padding: 0 20px;
+    border-radius: 6px;
+    background: var(--rmk-green);
+    color: var(--rmk-white);
+    font-size: 20px;
+    font-weight: 600;
+    margin-top: 4px;
+}
+
+.kiosk-events-controls {
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding-top: 12px;
+    padding-right: min(25vw, 240px);
+    border-top: 2px solid var(--rmk-green);
+}
+
+.kiosk-events-arrows {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.kiosk-slide-nav-btn {
+    min-height: 56px;
+}
+
+.kiosk-slide-dots {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+}
+
+.kiosk-dot-btn {
+    min-width: 56px;
+    min-height: 56px;
+    padding: 0;
+    border: 2px solid transparent;
+    border-radius: 6px;
+    background: transparent;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+}
+
+.kiosk-dot-btn:hover {
+    background: var(--rmk-green-tint);
+}
+
+.kiosk-dot-mark {
+    width: 14px;
+    height: 14px;
+    border-radius: 999px;
+    border: 2px solid var(--rmk-green);
+    background: var(--rmk-white);
+}
+
+.kiosk-dot-btn.is-active .kiosk-dot-mark {
+    width: 30px;
+    background: var(--rmk-green);
+    border-color: var(--rmk-green-dark);
+}
+
+.kiosk-events-empty {
+    max-width: 100%;
+    margin: auto;
+    padding: 24px;
+    box-sizing: border-box;
+    font-size: 20px;
+    color: var(--rmk-green-dark);
+    text-align: center;
+    overflow-wrap: anywhere;
+}
+
+/* Fixed Emergency SOS FAB (Red is the only other color) */
+.kiosk-sos-fab {
+    position: fixed;
+    right: 20px;
+    bottom: 14px;
+    z-index: 40;
+    min-height: 56px;
+    min-width: 56px;
+    padding: 0 20px;
+    border-radius: 6px;
+    background: var(--rmk-sos);
+    border: 2px solid var(--rmk-sos);
+    color: var(--rmk-white);
+    font-size: 20px;
+    font-weight: 700;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    cursor: pointer;
+}
+
+.kiosk-sos-fab:hover {
+    background: var(--rmk-sos-hover);
+    border-color: var(--rmk-sos-hover);
+}
+
+/* Full-screen Module Wrapper */
+.kiosk-module-screen {
+    min-height: 100dvh;
+    display: flex;
+    flex-direction: column;
+    background: var(--rmk-white);
+}
+
+.kiosk-module-content {
+    flex: 1;
+    padding: 20px 24px 96px;
+    font-size: 20px;
+}
+
+.kiosk-module-inner {
+    width: 100%;
+}
+
+/* Modals (White & RMK Green) */
+.kiosk-modal-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 60;
+    background: rgba(0, 40, 31, 0.72);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+}
+
+.kiosk-modal-card {
+    width: 100%;
+    max-width: 780px;
+    background: var(--rmk-white);
+    border: 2px solid var(--rmk-green);
+    border-radius: 8px;
+    padding: 28px;
+    color: var(--rmk-green-dark);
+}
+
+.kiosk-modal-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 16px;
+    margin-bottom: 18px;
+}
+
+.kiosk-modal-header h2 {
+    margin: 8px 0 0;
+    font-size: 28px;
+    font-weight: 700;
+    color: var(--rmk-green-dark);
+}
+
+.kiosk-modal-header p {
+    margin: 4px 0 0;
+    font-size: 20px;
+    color: var(--rmk-green);
+}
+
+.kiosk-modal-close {
+    padding: 0;
+    width: 56px;
+    min-height: 56px;
+    flex-shrink: 0;
+}
+
+.kiosk-event-detail-desc {
+    margin: 0 0 18px;
+    font-size: 20px;
+    line-height: 1.5;
+    color: var(--rmk-green-dark);
+}
+
+.kiosk-event-detail-meta {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+    padding: 16px;
+    border: 2px solid var(--rmk-green);
+    border-radius: 6px;
+    background: var(--rmk-green-tint);
+    margin-bottom: 20px;
+}
+
+.kiosk-event-detail-meta p {
+    margin: 0;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 20px;
+    color: var(--rmk-green-dark);
+}
+
+.kiosk-event-detail-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+
+.kiosk-lang-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+}
+
+.kiosk-lang-option {
+    min-height: 64px;
+    padding: 10px 18px;
+    border-radius: 6px;
+    background: var(--rmk-white);
+    border: 2px solid var(--rmk-green);
+    color: var(--rmk-green-dark);
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    text-align: left;
+    cursor: pointer;
+}
+
+.kiosk-lang-option:hover {
+    background: var(--rmk-green-tint);
+}
+
+.kiosk-lang-option.is-selected {
+    background: var(--rmk-green);
+    color: var(--rmk-white);
+}
+
+.kiosk-lang-flag {
+    font-size: 28px;
+    line-height: 1;
+}
+
+.kiosk-lang-names {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    min-width: 0;
+}
+
+.kiosk-lang-names strong {
+    font-size: 20px;
+    font-weight: 700;
+}
+
+.kiosk-lang-names small {
+    font-size: 16px;
+    opacity: 0.9;
+}
+
+.kiosk-lang-check {
+    flex-shrink: 0;
+}
+
+/* Idle Prompt */
+.kiosk-idle-modal {
+    max-width: 560px;
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 16px;
+}
+
+.kiosk-idle-badge {
+    width: 72px;
+    height: 72px;
+    border-radius: 6px;
+    background: var(--rmk-green-tint);
+    border: 2px solid var(--rmk-green);
+    color: var(--rmk-green-dark);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.kiosk-idle-modal h2 {
+    margin: 0;
+    font-size: 32px;
+    font-weight: 700;
+}
+
+.kiosk-idle-modal p {
+    margin: 0;
+    font-size: 22px;
+    color: var(--rmk-green-dark);
+}
+
+.kiosk-idle-count {
+    color: var(--rmk-green);
+    font-size: 26px;
+    font-variant-numeric: tabular-nums;
+}
+
+.kiosk-idle-actions {
+    width: 100%;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px;
+    margin-top: 8px;
+}
+
+.kiosk-idle-continue {
+    min-height: 60px;
+    border-radius: 6px;
+    background: var(--rmk-green);
+    color: var(--rmk-white);
+    border: 2px solid var(--rmk-green);
+}
+
+.kiosk-idle-home {
+    min-height: 60px;
+    border-radius: 6px;
+    background: var(--rmk-white);
+    color: var(--rmk-green-dark);
+    border: 2px solid var(--rmk-green);
+}
+
+/* Portrait Layout (800x1280): Events Slideshow on TOP, Access Buttons BELOW */
+.kiosk-home-screen.is-portrait .kiosk-home-main {
+    grid-template-columns: 1fr;
+    grid-template-rows: minmax(420px, 58vh) auto;
+}
+
+.kiosk-home-screen.is-portrait .kiosk-right-stage {
+    order: 1;
+}
+
+.kiosk-home-screen.is-portrait .kiosk-left-rail {
+    order: 2;
+}
+
+.kiosk-home-screen.is-portrait .kiosk-access-stack {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+}
+
+.kiosk-home-screen.is-portrait .kiosk-assistant-panel {
+    min-height: 170px;
+    padding-right: 260px;
+}
+
+.kiosk-home-screen.is-portrait .kiosk-events-controls {
+    padding-right: 0;
+}
+
+@media (orientation: portrait), (max-width: 960px) {
+    .kiosk-home-screen.is-auto .kiosk-home-main {
+        grid-template-columns: 1fr;
+        grid-template-rows: minmax(420px, 58vh) auto;
+    }
+
+    .kiosk-home-screen.is-auto .kiosk-right-stage {
+        order: 1;
+    }
+
+    .kiosk-home-screen.is-auto .kiosk-left-rail {
+        order: 2;
+    }
+
+    .kiosk-home-screen.is-auto .kiosk-access-stack {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 8px;
+    }
+
+    .kiosk-home-screen.is-auto .kiosk-assistant-panel {
+        min-height: 170px;
+        padding-right: 260px;
+    }
+
+    .kiosk-home-screen.is-auto .kiosk-events-controls {
+        padding-right: 0;
+    }
+
+    .kiosk-topbar {
+        flex-wrap: wrap;
+        padding: 8px 16px;
+    }
+
+    .kiosk-clock {
+        display: none;
+    }
+}
+
+@media (max-width: 680px) {
+    .kiosk-home-screen {
+        height: auto;
+        max-height: none;
+        min-height: 100dvh;
+        overflow-y: auto;
+    }
+
+    .kiosk-home-main {
+        padding-bottom: 88px;
+    }
+
+    .kiosk-home-screen.is-auto .kiosk-access-stack,
+    .kiosk-home-screen.is-portrait .kiosk-access-stack {
+        grid-template-columns: 1fr;
+    }
+
+    .kiosk-home-screen.is-auto .kiosk-assistant-panel,
+    .kiosk-home-screen.is-portrait .kiosk-assistant-panel {
+        padding-right: 14px;
+    }
+
+    .kiosk-events-controls {
+        flex-wrap: wrap;
+        padding-right: 0;
+    }
+
+    .kiosk-lang-grid,
+    .kiosk-idle-actions,
+    .kiosk-event-detail-meta {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (max-height: 700px) and (orientation: landscape) {
+    .kiosk-home-screen.is-portrait,
+    .kiosk-home-screen.is-auto {
+        height: auto;
+        max-height: none;
+        min-height: 100dvh;
+        overflow-y: auto;
+    }
+}
+
+/* Campus showcase and compact events card */
+.kiosk-rail-btn,
+.kiosk-assistant-panel,
+.kiosk-showcase,
+.kiosk-events-stage {
+    border-radius: 8px;
+}
+
+.kiosk-right-stage {
+    display: grid;
+    grid-template-rows: minmax(0, 65fr) minmax(0, 35fr);
+    gap: 12px;
+}
+
+.kiosk-showcase {
+    position: relative;
+    min-height: 0;
+    overflow: hidden;
+    border: 2px solid var(--rmk-green);
+    background: var(--rmk-green-dark);
+    color: var(--rmk-white);
+}
+
+.kiosk-showcase-image {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center 45%;
+    opacity: 0;
+    transition: opacity 0.4s ease;
+}
+
+.kiosk-showcase-image.is-active {
+    opacity: 1;
+}
+
+.kiosk-showcase-image.is-instant {
+    transition: none;
+}
+
+.kiosk-showcase-scrim {
+    position: absolute;
+    inset: 0;
+    background: rgba(0, 38, 29, 0.82);
+}
+
+.kiosk-showcase-slide-link {
+    position: absolute;
+    z-index: 1;
+    inset: 0;
+    border: 0;
+    background: transparent;
+    cursor: pointer;
+}
+
+.kiosk-showcase-slide-link:focus-visible {
+    outline: 4px solid var(--rmk-white);
+    outline-offset: -6px;
+}
+
+.kiosk-showcase-copy {
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: center;
+    gap: 12px;
+    padding: 32px 36px 104px;
+    color: var(--rmk-white);
+    pointer-events: none;
+    animation: kiosk-showcase-copy-in 0.3s ease both;
+}
+
+.kiosk-showcase-copy h2 {
+    max-width: 24ch;
+    margin: 0;
+    color: var(--rmk-white);
+    font-size: clamp(32px, 3.2vw, 48px);
+    font-weight: 700;
+    line-height: 1.15;
+}
+
+.kiosk-showcase-copy p {
+    max-width: 54ch;
+    margin: 0;
+    color: var(--rmk-white);
+    font-size: 20px;
+    line-height: 1.45;
+}
+
+.kiosk-showcase-nav {
+    min-width: 56px;
+    min-height: 56px;
+    border: 2px solid var(--rmk-white);
+    border-radius: 8px;
+    background: transparent;
+    color: var(--rmk-white);
+    font-size: 20px;
+    font-weight: 600;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    cursor: pointer;
+}
+
+.kiosk-showcase-nav:hover {
+    background: rgba(255, 255, 255, 0.16);
+}
+
+.kiosk-showcase-loading {
+    position: absolute;
+    z-index: 1;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    margin: 0;
+    padding: 24px;
+    color: var(--rmk-white);
+    font-size: 20px;
+    text-align: center;
+}
+
+.kiosk-showcase-credit {
+    position: absolute;
+    z-index: 2;
+    right: 18px;
+    bottom: 76px;
+    margin: 0;
+    color: var(--rmk-white);
+    font-size: 16px;
+    line-height: 1.25;
+    text-align: right;
+}
+
+.kiosk-showcase-controls {
+    position: absolute;
+    z-index: 3;
+    right: 18px;
+    bottom: 14px;
+    left: 18px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+}
+
+.kiosk-showcase-dots {
+    display: flex;
+    flex: 1 1 0;
+    min-width: 0;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 4px;
+    overflow-x: auto;
+    scrollbar-width: thin;
+}
+
+.kiosk-showcase-dot,
+.kiosk-event-dot {
+    display: inline-flex;
+    min-width: 56px;
+    min-height: 56px;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+    border: 2px solid transparent;
+    border-radius: 8px;
+    background: transparent;
+    cursor: pointer;
+}
+
+.kiosk-showcase-dot:hover {
+    background: rgba(255, 255, 255, 0.16);
+}
+
+.kiosk-showcase-dot span,
+.kiosk-event-dot span {
+    width: 14px;
+    height: 14px;
+    border: 2px solid currentColor;
+    border-radius: 999px;
+    background: transparent;
+}
+
+.kiosk-showcase-dot {
+    flex: 0 0 56px;
+    color: var(--rmk-white);
+}
+
+.kiosk-showcase-dot.is-active span,
+.kiosk-event-dot.is-active span {
+    width: 28px;
+    background: currentColor;
+}
+
+.kiosk-events-stage {
+    box-sizing: border-box;
+    width: 100%;
+    height: 100%;
+    min-height: 0;
+    overflow: hidden;
+    display: grid;
+    grid-template-rows: auto minmax(0, 1fr) auto;
+    gap: 4px;
+    padding: 12px 18px 6px;
+    border: 2px solid var(--rmk-green);
+    background: var(--rmk-white);
+}
+
+.kiosk-events-status {
+    margin: 0;
+    color: var(--rmk-green-dark);
+    font-size: 22px;
+    font-weight: 700;
+    line-height: 1.25;
+}
+
+.kiosk-events-slide-viewport {
+    min-height: 0;
+    display: flex;
+}
+
+.kiosk-event-slide-card {
+    box-sizing: border-box;
+    width: 100%;
+    min-height: 0;
+    padding: 2px 0;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: center;
+    gap: 8px;
+    overflow: hidden;
+    border: 0;
+    border-radius: 6px;
+    background: transparent;
+    color: var(--rmk-green-dark);
+    text-align: left;
+    cursor: pointer;
+}
+
+.kiosk-event-slide-card:hover {
+    background: var(--rmk-green-tint);
+}
+
+.kiosk-event-slide-title {
+    display: -webkit-box;
+    max-width: 100%;
+    margin: 0;
+    overflow: hidden;
+    color: var(--rmk-green-dark);
+    font-size: clamp(24px, 2vw, 28px);
+    font-weight: 700;
+    line-height: 1.2;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+}
+
+.kiosk-event-compact-details {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px 20px;
+    color: var(--rmk-green-dark);
+    font-size: 18px;
+    font-weight: 600;
+    line-height: 1.3;
+}
+
+.kiosk-event-compact-details > span {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.kiosk-event-compact-details svg {
+    flex-shrink: 0;
+    color: var(--rmk-green);
+}
+
+.kiosk-event-compact-venue {
+    max-width: 100%;
+}
+
+.kiosk-event-dots {
+    min-height: 56px;
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 4px;
+    color: var(--rmk-green);
+}
+
+.kiosk-event-dot {
+    color: var(--rmk-green);
+}
+
+.kiosk-event-dot:hover {
+    background: var(--rmk-green-tint);
+}
+
+.kiosk-events-empty {
+    box-sizing: border-box;
+    width: 100%;
+    min-height: 0;
+    padding: 8px 12px;
+    border: 2px solid var(--rmk-green);
+    border-radius: 8px;
+    background: var(--rmk-green-tint);
+    color: var(--rmk-green-dark);
+    font-size: 20px;
+    font-weight: 600;
+    text-align: left;
+    cursor: pointer;
+}
+
+.kiosk-events-empty:hover {
+    background: #e5f1ed;
+}
+
+@keyframes kiosk-showcase-copy-in {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}
+
+@media (max-width: 960px) {
+    .kiosk-home-screen.is-auto .kiosk-right-stage {
+        grid-template-rows: minmax(0, 65fr) minmax(220px, 35fr);
+    }
+
+    .kiosk-home-screen.is-portrait .kiosk-right-stage {
+        grid-template-rows: minmax(0, 65fr) minmax(220px, 35fr);
+    }
+
+    .kiosk-home-screen.is-auto .kiosk-events-stage,
+    .kiosk-home-screen.is-portrait .kiosk-events-stage {
+        padding-right: 18px;
+    }
+}
+
+@media (min-width: 961px) and (orientation: landscape) {
+    .kiosk-home-screen .kiosk-right-stage {
+        margin-bottom: 84px;
+    }
+}
+
+@media (max-width: 680px) {
+    .kiosk-showcase-copy {
+        padding: 24px 20px 96px;
+    }
+
+    .kiosk-showcase-copy h2 {
+        font-size: 32px;
+    }
+
+    .kiosk-showcase-nav {
+        width: 56px;
+        padding: 0;
+    }
+
+    .kiosk-showcase-nav span {
+        display: none;
+    }
+
+    .kiosk-showcase-controls {
+        right: 8px;
+        left: 8px;
+        gap: 4px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .kiosk-showcase-copy {
+        animation: none;
+    }
+}

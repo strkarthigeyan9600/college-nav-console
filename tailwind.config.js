@@ -8,40 +8,20 @@ export default {
     theme: {
         extend: {
             colors: {
-                brand: {
-                    50: '#f0f7ff',
-                    100: '#e0effe',
-                    200: '#bae0fd',
-                    300: '#7cc8fc',
-                    400: '#36abf8',
-                    500: '#0c8ee9',
-                    600: '#0070c7',
-                    700: '#0259a2',
-                    800: '#064b85',
-                    900: '#0b3f6f',
-                    950: '#072849',
+                rmk: {
+                    sampled: '#009e7d',
+                    green: '#00765d',
+                    heading: '#004939',
+                    tint: '#f2f8f6',
+                    canvas: '#ffffff',
+                    white: '#ffffff',
+                    sos: '#b71c1c',
                 },
-                kiosk: {
-                    bg: '#0a0d14',
-                    surface: '#121824',
-                    card: '#1a2332',
-                    border: '#2a364f',
-                    accent: '#38bdf8',
-                }
             },
             fontFamily: {
-                sans: ['Outfit', 'Inter', 'system-ui', 'sans-serif'],
+                display: ['Space Grotesk', 'system-ui', 'sans-serif'],
+                sans: ['Plus Jakarta Sans', 'system-ui', 'sans-serif'],
             },
-            animation: {
-                'pulse-slow': 'pulse 3s cubic-bezier(0.4, 0, 0.6, 1) infinite',
-                'glow': 'glow 2s ease-in-out infinite alternate',
-            },
-            keyframes: {
-                glow: {
-                    '0%': { boxShadow: '0 0 15px rgba(56, 189, 248, 0.2)' },
-                    '100%': { boxShadow: '0 0 30px rgba(56, 189, 248, 0.6)' },
-                }
-            }
         },
     },
     plugins: [],
