@@ -7,6 +7,8 @@ import type { KioskScreen } from './KioskHome';
 
 interface CampusShowcaseSlideshowProps {
     onNavigate: (screen: KioskScreen) => void;
+    attractMode?: boolean;
+    children?: React.ReactNode;
 }
 
 const SLIDE_INTERVAL_MS = 6000;
@@ -14,13 +16,14 @@ const INTERACTION_RESUME_MS = 15000;
 
 export const CampusShowcaseSlideshow: React.FC<CampusShowcaseSlideshowProps> = ({
     onNavigate,
+    attractMode = false,
+    children,
 }) => {
     const prefersReducedMotion = useReducedMotion();
     const [imageStatus, setImageStatus] = useState<Record<string, boolean>>({});
     const [activeIndex, setActiveIndex] = useState(0);
     const [isInteracting, setIsInteracting] = useState(false);
     const interactionTimeout = useRef<ReturnType<typeof setTimeout> | null>(null);
-    const activeDotRef = useRef<HTMLButtonElement | null>(null);
 
     useEffect(() => {
         const probes = SHOWCASE_SLIDES.map(slide => {
@@ -45,10 +48,15 @@ export const CampusShowcaseSlideshow: React.FC<CampusShowcaseSlideshowProps> = (
     const useInstantTransitions = prefersReducedMotion || !hasMultipleSlides;
     const safeIndex = slides.length > 0 ? activeIndex % slides.length : 0;
     const activeSlide = slides[safeIndex];
-
-    useEffect(() => {
-        activeDotRef.current?.scrollIntoView({ block: 'nearest', inline: 'center' });
-    }, [safeIndex]);
+    const dotWindowSize = 7;
+    const dotStartIndex = Math.max(
+        0,
+        Math.min(
+            safeIndex - Math.floor(dotWindowSize / 2),
+            slides.length - dotWindowSize
+        )
+    );
+    const visibleDots = slides.slice(dotStartIndex, dotStartIndex + dotWindowSize);
 
     useEffect(() => {
         if (hasMultipleSlides && !isInteracting) {
@@ -136,24 +144,26 @@ export const CampusShowcaseSlideshow: React.FC<CampusShowcaseSlideshowProps> = (
                         onClick={showPrevious}
                         aria-label="Previous showcase slide"
                     >
-                        <ChevronLeft size={26} aria-hidden="true" />
-                        <span>Previous</span>
+                        <ChevronLeft size={24} aria-hidden="true" />
+                        <span>Prev</span>
                     </button>
                     <div className="kiosk-showcase-dots" role="tablist" aria-label="Choose campus showcase slide">
-                        {slides.map((slide, index) => (
-                            <button
-                                key={slide.image}
-                                type="button"
-                                role="tab"
-                                aria-selected={index === safeIndex}
-                                aria-label={`Showcase slide ${index + 1}: ${slide.headline}`}
-                                className={`kiosk-showcase-dot ${index === safeIndex ? 'is-active' : ''}`}
-                                ref={index === safeIndex ? activeDotRef : null}
-                                onClick={() => setActiveIndex(index)}
-                            >
-                                <span aria-hidden="true" />
-                            </button>
-                        ))}
+                        {visibleDots.map((slide, offset) => {
+                            const index = dotStartIndex + offset;
+                            return (
+                                <button
+                                    key={slide.image}
+                                    type="button"
+                                    role="tab"
+                                    aria-selected={index === safeIndex}
+                                    aria-label={`Showcase slide ${index + 1}: ${slide.headline}`}
+                                    className={`kiosk-showcase-dot ${index === safeIndex ? 'is-active' : ''}`}
+                                    onClick={() => setActiveIndex(index)}
+                                >
+                                    <span aria-hidden="true" />
+                                </button>
+                            );
+                        })}
                     </div>
                     <button
                         type="button"
@@ -161,9 +171,17 @@ export const CampusShowcaseSlideshow: React.FC<CampusShowcaseSlideshowProps> = (
                         onClick={showNext}
                         aria-label="Next showcase slide"
                     >
+                        <ChevronRight size={24} aria-hidden="true" />
                         <span>Next</span>
-                        <ChevronRight size={26} aria-hidden="true" />
                     </button>
+                </div>
+            )}
+
+            {children}
+
+            {attractMode && (
+                <div className="kiosk-attract-prompt" role="status">
+                    Tap anywhere to start
                 </div>
             )}
         </section>

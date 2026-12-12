@@ -1,5 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { selectSlideshowEvents } from '../components/kiosk/eventSlideshowUtils';
+import { CAMPUS_EVENTS } from '../data/mockData';
 import { CampusEvent } from '../types';
 
 const SAMPLE_EVENTS: CampusEvent[] = [
@@ -54,6 +55,15 @@ const SAMPLE_EVENTS: CampusEvent[] = [
 ];
 
 describe('Campus events slideshow selection', () => {
+    it('keeps at least three sample events upcoming relative to today', () => {
+        const now = new Date();
+        const result = selectSlideshowEvents(CAMPUS_EVENTS, now);
+
+        expect(result.mode).toBe('upcoming');
+        expect(result.events).toHaveLength(3);
+        expect(result.events.every(event => new Date(event.date).getTime() > now.getTime())).toBe(true);
+    });
+
     it('shows only events happening right now when within single-day event time bounds', () => {
         const duringEvent = new Date(2026, 8, 25, 11, 30, 0); // Sept 25, 2026 11:30 AM
         const result = selectSlideshowEvents(SAMPLE_EVENTS, duringEvent);
@@ -68,6 +78,16 @@ describe('Campus events slideshow selection', () => {
         expect(result.mode).toBe('upcoming');
         expect(result.heading).toBe('Coming up next');
         expect(result.events.map(e => e.id)).toEqual(['ev-1', 'ev-2', 'ev-3']);
+    });
+
+    it('parses ISO date-only event dates as local calendar days', () => {
+        const event = { ...SAMPLE_EVENTS[0], date: '2026-09-25' };
+        const beforeEvent = new Date(2026, 8, 24, 12, 0, 0);
+
+        const result = selectSlideshowEvents([event], beforeEvent);
+
+        expect(result.mode).toBe('upcoming');
+        expect(result.events).toEqual([event]);
     });
 
     it('does not show past events when nothing is currently running or upcoming', () => {

@@ -22,6 +22,21 @@ export default {
                 display: ['Space Grotesk', 'system-ui', 'sans-serif'],
                 sans: ['Plus Jakarta Sans', 'system-ui', 'sans-serif'],
             },
+            fontSize: {
+                'kiosk-body': '18px',
+                'kiosk-heading': '40px',
+                'kiosk-header': '22px',
+                'kiosk-small': '14px',
+                'kiosk-control': '16px',
+            },
+            borderRadius: {
+                kiosk: '12px',
+            },
+            spacing: {
+                'kiosk-header': '88px',
+                'kiosk-touch': '56px',
+                'kiosk-access-button': '88px',
+            },
         },
     },
     plugins: [],

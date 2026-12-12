@@ -14,12 +14,20 @@ const SLIDE_INTERVAL_MS = 5000;
 
 function getEventDateDisplay(rawDate: string) {
     const date = new Date(rawDate);
-    if (Number.isNaN(date.getTime())) return rawDate;
-    return date.toLocaleDateString('en-IN', {
-        day: 'numeric',
-        month: 'short',
-        year: 'numeric',
+    if (Number.isNaN(date.getTime())) {
+        return { day: rawDate, month: '', fullDate: rawDate };
+    }
+
+    const format = (options: Intl.DateTimeFormatOptions) => date.toLocaleDateString('en-IN', {
+        ...options,
+        timeZone: 'Asia/Kolkata',
     });
+
+    return {
+        day: format({ day: 'numeric' }),
+        month: format({ month: 'short' }),
+        fullDate: format({ day: 'numeric', month: 'short', year: 'numeric' }),
+    };
 }
 
 export const CampusEventsSlideshow: React.FC<CampusEventsSlideshowProps> = ({
@@ -58,72 +66,61 @@ export const CampusEventsSlideshow: React.FC<CampusEventsSlideshowProps> = ({
 
     const safeIndex = slides.length > 0 ? activeIndex % slides.length : 0;
     const currentSlide = slides[safeIndex];
+    const currentDate = currentSlide ? getEventDateDisplay(currentSlide.date) : null;
+    const selectedDate = selectedEvent ? getEventDateDisplay(selectedEvent.date) : null;
 
     return (
         <>
             <section
-                className="kiosk-events-stage"
+                className="kiosk-events-stage kiosk-events-strip"
                 aria-label={`${selection.heading} campus events`}
             >
-                <h2 className="kiosk-events-status">{selection.heading}</h2>
                 {currentSlide ? (
-                    <>
-                        <div className="kiosk-events-slide-viewport">
-                            <AnimatePresence mode="wait" initial={false}>
-                                <motion.button
-                                    key={currentSlide.id}
-                                    type="button"
-                                    onClick={() => setSelectedEvent(currentSlide)}
-                                    className="kiosk-event-slide-card"
-                                    initial={prefersReducedMotion ? false : { opacity: 0 }}
-                                    animate={{ opacity: 1 }}
-                                    exit={prefersReducedMotion ? undefined : { opacity: 0 }}
-                                    transition={{ duration: prefersReducedMotion ? 0 : 0.3 }}
+                    <div className="kiosk-events-slide-viewport">
+                        <AnimatePresence mode="wait" initial={false}>
+                            <motion.button
+                                key={currentSlide.id}
+                                type="button"
+                                onClick={() => setSelectedEvent(currentSlide)}
+                                className="kiosk-event-slide-card"
+                                aria-label={`${selection.heading}: ${currentSlide.title}, ${currentSlide.time}, ${currentSlide.location}. Open event details.`}
+                                initial={prefersReducedMotion ? false : { opacity: 0 }}
+                                animate={{ opacity: 1 }}
+                                exit={prefersReducedMotion ? undefined : { opacity: 0 }}
+                                transition={{ duration: prefersReducedMotion ? 0 : 0.3 }}
+                            >
+                                <span
+                                    className="kiosk-event-date-badge"
+                                    aria-label={currentDate?.fullDate}
                                 >
-                                    <h3 className="kiosk-event-slide-title">{currentSlide.title}</h3>
-                                    <div className="kiosk-event-compact-details">
-                                        <span>
-                                            <CalendarDays size={20} aria-hidden="true" />
-                                            {getEventDateDisplay(currentSlide.date)}
-                                        </span>
-                                        <span>
-                                            <Clock size={20} aria-hidden="true" />
-                                            {currentSlide.time}
-                                        </span>
-                                        <span className="kiosk-event-compact-venue">
-                                            <MapPin size={20} aria-hidden="true" />
-                                            {currentSlide.location}
-                                        </span>
-                                    </div>
-                                </motion.button>
-                            </AnimatePresence>
-                        </div>
-
-                        {slides.length > 1 && (
-                            <div className="kiosk-event-dots" role="tablist" aria-label="Choose event">
-                                {slides.map((event, index) => (
-                                    <button
-                                        key={event.id}
-                                        type="button"
-                                        role="tab"
-                                        aria-selected={index === safeIndex}
-                                        aria-label={`Show event ${index + 1}: ${event.title}`}
-                                        className={`kiosk-event-dot ${index === safeIndex ? 'is-active' : ''}`}
-                                        onClick={() => setActiveIndex(index)}
-                                    >
-                                        <span aria-hidden="true" />
-                                    </button>
-                                ))}
-                            </div>
-                        )}
-                    </>
+                                    <strong>{currentDate?.day}</strong>
+                                    <span>{currentDate?.month}</span>
+                                </span>
+                                <span
+                                    className="kiosk-event-slide-title"
+                                    role="heading"
+                                    aria-level={3}
+                                >
+                                    {currentSlide.title}
+                                </span>
+                                <span className="kiosk-event-strip-time">
+                                    <Clock size={22} aria-hidden="true" />
+                                    <span>{currentSlide.time}</span>
+                                </span>
+                                <span className="kiosk-event-compact-venue">
+                                    <MapPin size={22} aria-hidden="true" />
+                                    <span>{currentSlide.location}</span>
+                                </span>
+                            </motion.button>
+                        </AnimatePresence>
+                    </div>
                 ) : (
                     <button
                         type="button"
                         className="kiosk-events-empty"
                         onClick={onAskEvents}
                     >
-                        No events scheduled right now. Ask the Campus Assistant about events.
+                        No events scheduled. Ask the Campus Assistant about events.
                     </button>
                 )}
             </section>
@@ -155,7 +152,7 @@ export const CampusEventsSlideshow: React.FC<CampusEventsSlideshowProps> = ({
                         <div className="kiosk-event-detail-meta">
                             <p>
                                 <CalendarDays size={22} aria-hidden="true" />
-                                <span>{getEventDateDisplay(selectedEvent.date)}</span>
+                                <span>{selectedDate?.fullDate}</span>
                             </p>
                             <p>
                                 <Clock size={22} aria-hidden="true" />

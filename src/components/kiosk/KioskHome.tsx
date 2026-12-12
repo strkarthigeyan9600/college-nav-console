@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import {
     MapPin,
     Users,
@@ -78,8 +78,31 @@ export const KioskHome: React.FC<KioskHomeProps> = ({
     orientation,
     searchDraft,
     onSearchDraftChange,
+    idlePaused = false,
 }) => {
     const { setTargetDestination } = useNavigation();
+    const [isAttractMode, setIsAttractMode] = useState(false);
+
+    useEffect(() => {
+        let timer: ReturnType<typeof setTimeout> | null = null;
+        const scheduleAttractMode = () => {
+            if (timer) clearTimeout(timer);
+            timer = setTimeout(() => setIsAttractMode(true), 60000);
+        };
+        const handleActivity = () => {
+            if (isAttractMode) setIsAttractMode(false);
+            else scheduleAttractMode();
+        };
+
+        if (!isAttractMode) scheduleAttractMode();
+        const events: (keyof WindowEventMap)[] = ['pointerdown', 'touchstart', 'keydown'];
+        events.forEach(event => window.addEventListener(event, handleActivity, { passive: true }));
+
+        return () => {
+            if (timer) clearTimeout(timer);
+            events.forEach(event => window.removeEventListener(event, handleActivity));
+        };
+    }, [isAttractMode]);
 
     const handleAskSubmit = (e: React.FormEvent) => {
         e.preventDefault();
@@ -103,6 +126,13 @@ export const KioskHome: React.FC<KioskHomeProps> = ({
         onNavigate('ai');
     };
 
+    const leaveAttractMode = (event: React.SyntheticEvent<HTMLDivElement>) => {
+        if (!isAttractMode) return;
+        event.preventDefault();
+        event.stopPropagation();
+        setIsAttractMode(false);
+    };
+
     const layoutOrientationClass =
         orientation === 'landscape'
             ? 'is-landscape'
@@ -111,11 +141,19 @@ export const KioskHome: React.FC<KioskHomeProps> = ({
                 : 'is-auto';
 
     return (
-        <div className={`kiosk-home-screen ${layoutOrientationClass}`}>
+        <div
+            className={`kiosk-home-screen ${layoutOrientationClass} ${isAttractMode ? 'is-attract-mode' : ''}`}
+            onPointerDownCapture={leaveAttractMode}
+            onTouchStartCapture={leaveAttractMode}
+            onKeyDownCapture={leaveAttractMode}
+        >
             <main id="main-content" className="kiosk-home-main">
-                {/* LEFT (~30%): Compact Access Buttons + Assistant Slideshow */}
                 <div className="kiosk-left-rail">
-                    <nav className="kiosk-access-stack" aria-label="Campus services">
+                    <h1 className="kiosk-welcome">Welcome. Tap here.</h1>
+                    <nav
+                        className={`kiosk-access-stack ${isAttractMode ? 'is-pulsing' : ''}`}
+                        aria-label="Campus services"
+                    >
                         {ACCESS_BUTTONS.map(({ screen, label, icon: Icon, primary }) => (
                             <button
                                 key={screen}
@@ -127,27 +165,32 @@ export const KioskHome: React.FC<KioskHomeProps> = ({
                                         : 'kiosk-btn-outline kiosk-rail-btn'
                                 }
                             >
-                                <Icon size={22} aria-hidden="true" className="kiosk-rail-icon" />
+                                <Icon size={28} aria-hidden="true" className="kiosk-rail-icon" />
                                 <span>{label}</span>
                             </button>
                         ))}
                     </nav>
 
                     <AssistantHeroSlideshow
+                        paused={idlePaused || isAttractMode}
                         searchDraft={searchDraft}
                         onSearchDraftChange={onSearchDraftChange}
                         onSubmitQuery={handleAskSubmit}
+                        onVoiceResult={onSearchDraftChange}
                     />
                 </div>
 
-                {/* RIGHT (~70%): Campus showcase with compact campus events below */}
                 <div className="kiosk-right-stage">
-                    <CampusShowcaseSlideshow onNavigate={onNavigate} />
-                    <CampusEventsSlideshow
-                        events={CAMPUS_EVENTS}
-                        onOpenVenueDirections={handleOpenVenueDirections}
-                        onAskEvents={handleAskEvents}
-                    />
+                    <CampusShowcaseSlideshow
+                        onNavigate={onNavigate}
+                        attractMode={isAttractMode}
+                    >
+                        <CampusEventsSlideshow
+                            events={CAMPUS_EVENTS}
+                            onOpenVenueDirections={handleOpenVenueDirections}
+                            onAskEvents={handleAskEvents}
+                        />
+                    </CampusShowcaseSlideshow>
                 </div>
             </main>
         </div>

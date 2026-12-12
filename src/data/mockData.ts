@@ -751,12 +751,20 @@ export const HOSTELS: Hostel[] = [
     }
 ];
 
+const campusEventDate = (daysFromToday: number): string => {
+    const date = new Date();
+    date.setDate(date.getDate() + daysFromToday);
+    const month = String(date.getMonth() + 1).padStart(2, '0');
+    const day = String(date.getDate()).padStart(2, '0');
+    return `${date.getFullYear()}-${month}-${day}`;
+};
+
 export const CAMPUS_EVENTS: CampusEvent[] = [
     {
         id: 'ev-1',
         title: 'National Level Technical Symposium - CYBERNAUT 2026',
         category: 'Hackathon',
-        date: 'Sept 25, 2026',
+        date: campusEventDate(2),
         time: '09:00 AM - 04:30 PM',
         location: 'RMK Grand Auditorium & New Block',
         buildingId: 'b-aud',
@@ -769,7 +777,7 @@ export const CAMPUS_EVENTS: CampusEvent[] = [
         id: 'ev-2',
         title: 'AICTE IDEA Lab Innovation Expo & Pitching Summit',
         category: 'Workshop',
-        date: 'Oct 08, 2026',
+        date: campusEventDate(7),
         time: '10:00 AM - 03:30 PM',
         location: 'AICTE IDEA Lab (RJ Block)',
         buildingId: 'b-rj',
@@ -782,7 +790,7 @@ export const CAMPUS_EVENTS: CampusEvent[] = [
         id: 'ev-3',
         title: 'Mega Campus Placement Drive 2027 Batch',
         category: 'Placement Drive',
-        date: 'Oct 15, 2026',
+        date: campusEventDate(14),
         time: '08:30 AM - 06:00 PM',
         location: 'Swaminatha Naidu Block & RJ Block',
         buildingId: 'b-sn',

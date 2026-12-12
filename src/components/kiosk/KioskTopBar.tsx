@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { ArrowLeft, Home, Globe, Eye, Check, X } from 'lucide-react';
+import { ArrowLeft, Home, Globe, Eye, Check, X, ShieldAlert } from 'lucide-react';
 import { useLanguage, SUPPORTED_LANGUAGES } from '../../context/LanguageContext';
 
 export interface KioskTopBarProps {
@@ -8,6 +8,7 @@ export interface KioskTopBarProps {
     canGoBack: boolean;
     onBack: () => void;
     onHome: () => void;
+    onOpenEmergency: () => void;
     highContrast: boolean;
     onToggleHighContrast: () => void;
 }
@@ -18,6 +19,7 @@ export const KioskTopBar: React.FC<KioskTopBarProps> = ({
     canGoBack,
     onBack,
     onHome,
+    onOpenEmergency,
     highContrast,
     onToggleHighContrast,
 }) => {
@@ -42,13 +44,12 @@ export const KioskTopBar: React.FC<KioskTopBarProps> = ({
     const activeLang = SUPPORTED_LANGUAGES.find(l => l.code === currentLanguage) || SUPPORTED_LANGUAGES[0];
 
     const timeString = now.toLocaleTimeString('en-IN', {
-        hour: '2-digit',
+        hour: 'numeric',
         minute: '2-digit',
         timeZone: 'Asia/Kolkata',
     });
 
     const dateString = now.toLocaleDateString('en-IN', {
-        weekday: 'short',
         day: 'numeric',
         month: 'short',
         year: 'numeric',
@@ -77,7 +78,7 @@ export const KioskTopBar: React.FC<KioskTopBarProps> = ({
                                 className="kiosk-action-btn kiosk-home-btn"
                                 aria-label="Go to Home screen"
                             >
-                                <Home size={24} aria-hidden="true" />
+                                <Home size={32} aria-hidden="true" />
                                 <span>Home</span>
                             </button>
                         </div>
@@ -129,6 +130,15 @@ export const KioskTopBar: React.FC<KioskTopBarProps> = ({
                     >
                         <Eye size={22} aria-hidden="true" />
                         <span>{highContrast ? 'Standard View' : 'High Contrast'}</span>
+                    </button>
+                    <button
+                        type="button"
+                        onClick={onOpenEmergency}
+                        className="kiosk-sos-header-btn"
+                        aria-label="Emergency SOS"
+                    >
+                        <ShieldAlert size={20} aria-hidden="true" />
+                        <span>SOS</span>
                     </button>
                 </div>
             </header>

@@ -1,5 +1,4 @@
 import React, { useState, useCallback, useEffect } from 'react';
-import { ShieldAlert } from 'lucide-react';
 import { AnimatePresence, MotionConfig, motion } from 'framer-motion';
 import './components/kiosk/kiosk.css';
 import { LanguageProvider, useLanguage } from './context/LanguageContext';
@@ -142,6 +141,15 @@ const KioskShell: React.FC = () => {
                         exit={{ opacity: 0 }}
                         transition={{ duration: 0.2 }}
                     >
+                        <KioskTopBar
+                            isHome={true}
+                            canGoBack={false}
+                            onBack={goBack}
+                            onHome={goHome}
+                            onOpenEmergency={() => setEmergencyModalOpen(true)}
+                            highContrast={highContrast}
+                            onToggleHighContrast={() => setHighContrast(prev => !prev)}
+                        />
                         <KioskHome
                             onNavigate={navigateTo}
                             highContrast={highContrast}
@@ -167,6 +175,7 @@ const KioskShell: React.FC = () => {
                             canGoBack={history.length > 1}
                             onBack={goBack}
                             onHome={goHome}
+                            onOpenEmergency={() => setEmergencyModalOpen(true)}
                             highContrast={highContrast}
                             onToggleHighContrast={() => setHighContrast(prev => !prev)}
                         />
@@ -231,17 +240,6 @@ const KioskShell: React.FC = () => {
                     </motion.div>
                 )}
             </AnimatePresence>
-
-            {/* Fixed Emergency SOS Button (always visible) */}
-            <button
-                type="button"
-                onClick={() => setEmergencyModalOpen(true)}
-                className="kiosk-sos-fab"
-                aria-label="Emergency SOS"
-            >
-                <ShieldAlert size={26} aria-hidden="true" />
-                <span>Emergency SOS</span>
-            </button>
 
             <QRHandoffModal />
             <EmergencySOSModal

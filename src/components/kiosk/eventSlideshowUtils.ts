@@ -8,8 +8,19 @@ export interface SlideshowSelection {
 
 function parseDateOnly(rawDate: string): Date | null {
     const normalized = rawDate.replace(/\bSept\b/i, 'Sep').trim();
-    const parsed = new Date(normalized);
+    const isoDate = normalized.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+    const parsed = isoDate
+        ? new Date(Number(isoDate[1]), Number(isoDate[2]) - 1, Number(isoDate[3]))
+        : new Date(normalized);
     if (Number.isNaN(parsed.getTime())) return null;
+    if (
+        isoDate &&
+        (parsed.getFullYear() !== Number(isoDate[1]) ||
+            parsed.getMonth() !== Number(isoDate[2]) - 1 ||
+            parsed.getDate() !== Number(isoDate[3]))
+    ) {
+        return null;
+    }
     return new Date(parsed.getFullYear(), parsed.getMonth(), parsed.getDate());
 }
 

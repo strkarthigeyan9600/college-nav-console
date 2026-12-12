@@ -1,7 +1,8 @@
 import React, { useEffect, useState } from 'react';
-import { Search } from 'lucide-react';
+import { Mic, MicOff, Search } from 'lucide-react';
 import { useReducedMotion } from 'framer-motion';
 import { HERO_SLIDES, HeroSlide } from '../../config/heroSlides';
+import { useVoice } from '../../context/VoiceContext';
 
 export interface AssistantHeroSlideshowProps {
     slides?: HeroSlide[];
@@ -9,6 +10,7 @@ export interface AssistantHeroSlideshowProps {
     searchDraft: string;
     onSearchDraftChange: (value: string) => void;
     onSubmitQuery: (e: React.FormEvent) => void;
+    onVoiceResult: (value: string) => void;
 }
 
 const HERO_SLIDE_INTERVAL_MS = 7000;
@@ -19,8 +21,10 @@ export const AssistantHeroSlideshow: React.FC<AssistantHeroSlideshowProps> = ({
     searchDraft,
     onSearchDraftChange,
     onSubmitQuery,
+    onVoiceResult,
 }) => {
     const prefersReducedMotion = useReducedMotion();
+    const { isListening, voiceError, startListening, stopListening } = useVoice();
     const [activeIndex, setActiveIndex] = useState(0);
     const [isInputFocused, setIsInputFocused] = useState(false);
 
@@ -68,10 +72,32 @@ export const AssistantHeroSlideshow: React.FC<AssistantHeroSlideshowProps> = ({
                         aria-label="Ask the Campus Assistant"
                         className="kiosk-ask-input"
                     />
+                    <button
+                        type="button"
+                        className={`kiosk-voice-btn ${isListening ? 'is-listening' : ''}`}
+                        onClick={() => {
+                            if (isListening) {
+                                stopListening();
+                            } else {
+                                startListening(onVoiceResult);
+                            }
+                        }}
+                        aria-label={isListening ? 'Stop voice input' : 'Start voice input'}
+                        aria-pressed={isListening}
+                    >
+                        {isListening
+                            ? <MicOff size={32} aria-hidden="true" />
+                            : <Mic size={32} aria-hidden="true" />}
+                    </button>
                     <button type="submit" className="kiosk-btn-fill kiosk-ask-submit">
                         <span>Ask</span>
                     </button>
                 </form>
+                {voiceError && (
+                    <p className="kiosk-voice-error" role="status">
+                        {voiceError}
+                    </p>
+                )}
             </div>
         </section>
     );
