@@ -5,22 +5,35 @@ import { useNavigation } from '../../context/NavigationContext';
 import { RAGEngine } from '../../services/ragEngine';
 import { ChatMessage } from '../../types';
 import { VoiceWaveVisualizer } from './VoiceWaveVisualizer';
-import { Bot, User, Mic, MicOff, Send, Sparkles, Navigation, Bookmark, Volume2, VolumeX, Lightbulb, MapPin } from 'lucide-react';
+import {
+    Bot,
+    User,
+    Mic,
+    MicOff,
+    Send,
+    Navigation,
+    Bookmark,
+    VolumeX,
+    Lightbulb,
+    MapPin,
+    Loader2,
+} from 'lucide-react';
+import { StatusBadge } from '../common/UIPrimitives';
 
 const QUICK_PROMPTS = [
-    "Where is the CSE department?",
-    "Take me to the Central Library",
-    "Where is the Auditorium?",
-    "Find the nearest restroom",
-    "Where is the AICTE IDEA Lab?",
-    "How do I reach the hostel?",
-    "Where is the Computer Centre?",
-    "Show me the nearest parking",
-    "Where is the Principal's office?"
+    'Where is the CSE department?',
+    'Take me to the Central Library',
+    'Where is the Auditorium?',
+    'Find the nearest restroom',
+    'Where is the AICTE IDEA Lab?',
+    'How do I reach the hostel?',
+    'Where is the Computer Centre?',
+    'Show me the nearest parking',
+    "Where is the Principal's office?",
 ];
 
 export const AIChatKiosk: React.FC<{ onNavigateToMap?: () => void }> = ({ onNavigateToMap }) => {
-    const { currentLanguage, t } = useLanguage();
+    const { currentLanguage } = useLanguage();
     const { isListening, isSpeaking, voiceError, startListening, stopListening, speak, stopSpeaking } = useVoice();
     const { setTargetDestination } = useNavigation();
 
@@ -28,216 +41,321 @@ export const AIChatKiosk: React.FC<{ onNavigateToMap?: () => void }> = ({ onNavi
         {
             id: 'welcome-msg',
             sender: 'assistant',
-            text: 'Welcome to R.M.K. Engineering College! I am your RMK AI Campus Concierge. Ask me about departments, faculty cabins, Central Library, AICTE IDEA Lab, bus routes, hostel mess menus, or request turn-by-turn walking directions.',
-            timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+            text: 'Welcome to R.M.K. Engineering College! I am your Campus Assistant. Ask me about departments, faculty cabins, Central Library, AICTE IDEA Lab, bus routes, hostel mess menus, or walking directions.',
+            timestamp: new Date().toLocaleTimeString('en-IN', {
+                hour: '2-digit',
+                minute: '2-digit',
+                timeZone: 'Asia/Kolkata',
+            }),
             sources: [
-                { title: 'RMK Campus Guide', category: 'Campus records', snippet: 'Information from the supplied campus guide. Confirm current details with the college office.' }
-            ]
-        }
+                {
+                    title: 'RMK Campus Guide',
+                    category: 'Campus records',
+                    snippet: 'Information from the supplied campus guide. Confirm current details with the college office.',
+                },
+            ],
+        },
     ]);
 
     const [inputQuery, setInputQuery] = useState(() => sessionStorage.getItem('campus-prompt') || '');
+    const [isLoading, setIsLoading] = useState(false);
+    const [errorMessage, setErrorMessage] = useState('');
     const messageBody = useRef<HTMLDivElement>(null);
-    const pendingReplies = useRef<ReturnType<typeof setTimeout>[]>([]);
+    const initialPromptSent = useRef(false);
     const voiceCleanup = useRef({ stopListening, stopSpeaking });
     voiceCleanup.current = { stopListening, stopSpeaking };
-    useEffect(() => () => {
-        pendingReplies.current.forEach(clearTimeout);
-        voiceCleanup.current.stopListening();
-        voiceCleanup.current.stopSpeaking();
-    }, []);
+
+    useEffect(
+        () => () => {
+            voiceCleanup.current.stopListening();
+            voiceCleanup.current.stopSpeaking();
+        },
+        []
+    );
+
     useEffect(() => {
         messageBody.current?.scrollTo({ top: messageBody.current.scrollHeight, behavior: 'smooth' });
-    }, [messages]);
-    useEffect(() => { sessionStorage.removeItem('campus-prompt'); }, []);
+    }, [messages, isLoading]);
 
-    const handleSendMessage = (textToSend?: string) => {
-        const query = textToSend || inputQuery;
-        if (!query.trim()) return;
+    const resolveAssistantReply = async (query: string): Promise<ChatMessage> => {
+        try {
+            const controller = new AbortController();
+            const timeout = setTimeout(() => controller.abort(), 3500);
+            const res = await fetch('/api/v1/ai/chat', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ query, language: currentLanguage }),
+                signal: controller.signal,
+            });
+            clearTimeout(timeout);
+            if (res.ok) {
+                const data = (await res.json()) as ChatMessage;
+                return data;
+            }
+        } catch {
+            // Fall through cleanly to local campus knowledge retrieval when API server is unavailable
+        }
+        return RAGEngine.query(query, currentLanguage);
+    };
 
+    const handleSendMessage = async (textToSend?: string) => {
+        const query = (textToSend ?? inputQuery).trim();
+        if (!query || isLoading) return;
+
+        setErrorMessage('');
         const userMsg: ChatMessage = {
             id: `user-${Date.now()}`,
             sender: 'user',
             text: query,
-            timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+            timestamp: new Date().toLocaleTimeString('en-IN', {
+                hour: '2-digit',
+                minute: '2-digit',
+                timeZone: 'Asia/Kolkata',
+            }),
         };
 
         setMessages(prev => [...prev, userMsg]);
-        if (!textToSend) setInputQuery('');
+        if (textToSend === undefined) setInputQuery('');
+        setIsLoading(true);
 
-        const reply = setTimeout(() => {
-            const aiResponse = RAGEngine.query(query, currentLanguage);
+        try {
+            const aiResponse = await resolveAssistantReply(query);
             setMessages(prev => [...prev, aiResponse]);
             speak(aiResponse.text.slice(0, 150));
-        }, 300);
-        pendingReplies.current.push(reply);
+        } catch {
+            setErrorMessage('Could not retrieve campus information right now. Please try again.');
+        } finally {
+            setIsLoading(false);
+        }
     };
+
+    useEffect(() => {
+        if (initialPromptSent.current) return;
+        const storedPrompt = sessionStorage.getItem('campus-prompt');
+        if (storedPrompt) {
+            initialPromptSent.current = true;
+            sessionStorage.removeItem('campus-prompt');
+            setInputQuery('');
+            void handleSendMessage(storedPrompt);
+        }
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, []);
 
     const handleVoiceToggle = () => {
         if (isListening) {
             stopListening();
         } else {
             startListening(spokenText => {
-                handleSendMessage(spokenText);
+                setInputQuery(spokenText);
             });
         }
     };
 
     const handleTriggerNavigation = (buildingId: string, nodeId?: string) => {
         setTargetDestination(buildingId, nodeId);
-        if (onNavigateToMap) onNavigateToMap();
+        onNavigateToMap?.();
     };
 
     return (
-        <div className="w-full h-[650px] glass-panel bg-[#03140e]/95 border border-emerald-900/80 rounded-3xl p-6 flex flex-col justify-between relative overflow-hidden select-none shadow-2xl">
-            {/* AI Header */}
-            <div className="flex items-center justify-between pb-4 border-b border-emerald-900/60">
-                <div className="flex items-center gap-3">
-                    <div className="p-3 bg-gradient-to-br from-emerald-600 to-amber-500 rounded-2xl shadow-lg shadow-emerald-950 text-white">
-                        <Bot className="w-6 h-6 animate-pulse" />
+        <div className="rmk-card w-full min-h-[620px] h-[calc(100dvh-160px)] max-h-[820px] p-5 sm:p-6 flex flex-col justify-between overflow-hidden">
+            {/* Assistant Header */}
+            <header className="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-[var(--border-sage)]">
+                <div className="flex items-center gap-3.5 min-w-0">
+                    <div className="w-12 h-12 rounded-[12px] bg-[var(--brand-forest)] text-white flex items-center justify-center shrink-0">
+                        <Bot className="w-6 h-6" aria-hidden="true" />
                     </div>
-                    <div>
-                        <div className="flex items-center gap-2">
-                            <h3 className="text-lg font-extrabold text-white tracking-tight">Ask RMK AI Concierge</h3>
-                            <span className="px-2.5 py-0.5 text-[10px] font-extrabold bg-amber-500/20 text-amber-300 rounded-full border border-amber-500/40 flex items-center gap-1">
-                                <Sparkles className="w-3 h-3 text-amber-400" /> Campus guide
-                            </span>
+                    <div className="min-w-0">
+                        <div className="flex flex-wrap items-center gap-2">
+                            <h1 className="rmk-heading-section m-0">RMK Campus Assistant</h1>
+                            <StatusBadge variant="mint">Local Knowledge Base</StatusBadge>
                         </div>
-                        <p className="text-xs text-emerald-200/70 font-medium">Smart Voice & Natural Language Campus Assistant • R.M.K. Engineering College</p>
+                        <p className="text-[14px] text-[var(--text-secondary)] m-0 mt-0.5">
+                            Voice &amp; natural-language guide for buildings, faculty, buses, hostels, and events
+                        </p>
                     </div>
                 </div>
 
-                {/* Voice Visualizer Indicator */}
                 <div className="flex items-center gap-2">
                     <VoiceWaveVisualizer />
                     {isSpeaking && (
                         <button
+                            type="button"
                             onClick={stopSpeaking}
-                            className="p-2 bg-rose-950/80 text-rose-300 border border-rose-800 rounded-xl hover:bg-rose-900 transition-colors"
-                            title="Stop AI Speech"
+                            className="rmk-btn-secondary !min-h-[44px] !px-3 !border-[#F5C2C2] !bg-[#FDECEC] !text-[#7A1010]"
+                            aria-label="Stop reading response aloud"
                         >
-                            <VolumeX className="w-4 h-4" />
+                            <VolumeX className="w-4 h-4" aria-hidden="true" />
+                            <span>Mute</span>
                         </button>
                     )}
                 </div>
-            </div>
+            </header>
+
+            {/* Voice or Request Status */}
+            {(voiceError || errorMessage) && (
+                <p
+                    role="alert"
+                    className="mt-3 px-4 py-2.5 rounded-[10px] bg-[#FDECEC] border border-[#F5C2C2] text-[#7A1010] text-[14px] font-medium m-0"
+                >
+                    {voiceError || errorMessage}
+                </p>
+            )}
 
             {/* Chat Messages Body */}
-            {voiceError && <p role="status" className="text-xs text-amber-200 mt-3">{voiceError}</p>}
-            <div ref={messageBody} role="log" aria-label="Campus assistant conversation" aria-live="polite" className="flex-1 overflow-y-auto my-4 pr-2 space-y-4 scrollbar-thin">
-                {messages.map(msg => (
-                    <div
-                        key={msg.id}
-                        className={`flex items-start gap-3 ${msg.sender === 'user' ? 'justify-end' : 'justify-start'}`}
-                    >
-                        {msg.sender === 'assistant' && (
-                            <div className="p-2 bg-emerald-950/80 border border-emerald-800 text-amber-400 rounded-xl shrink-0 mt-1">
-                                <Bot className="w-4 h-4" />
-                            </div>
-                        )}
+            <div
+                ref={messageBody}
+                role="log"
+                aria-label="Campus assistant conversation"
+                aria-live="polite"
+                className="flex-1 overflow-y-auto my-4 pr-2 space-y-4"
+            >
+                {messages.map(msg => {
+                    const isUser = msg.sender === 'user';
+                    return (
+                        <div
+                            key={msg.id}
+                            className={`flex items-start gap-3 ${isUser ? 'justify-end' : 'justify-start'}`}
+                        >
+                            {!isUser && (
+                                <div
+                                    aria-hidden="true"
+                                    className="w-9 h-9 rounded-[10px] bg-[var(--brand-mint)] border border-[var(--border-sage)] text-[var(--brand-forest)] flex items-center justify-center shrink-0 mt-1"
+                                >
+                                    <Bot className="w-5 h-5" />
+                                </div>
+                            )}
 
-                        <div className={`max-w-[82%] space-y-2`}>
-                            <div
-                                className={`p-4 rounded-3xl border shadow-lg text-sm leading-relaxed ${msg.sender === 'user'
-                                        ? 'bg-gradient-to-r from-emerald-700 to-emerald-600 text-white border-emerald-500 rounded-br-none'
-                                        : 'bg-[#052419]/90 text-slate-100 border-emerald-800/80 rounded-bl-none'
+                            <div className="max-w-[85%] sm:max-w-[78%] space-y-1.5">
+                                <div
+                                    className={`p-4 rounded-[16px] text-[15px] leading-relaxed ${
+                                        isUser
+                                            ? 'bg-[var(--brand-forest)] text-white rounded-br-[4px]'
+                                            : 'bg-[var(--bg-canvas)] text-[var(--text-primary)] border border-[var(--border-sage)] rounded-bl-[4px]'
                                     }`}
-                            >
-                                <p className="whitespace-pre-line font-medium">{msg.text}</p>
+                                >
+                                    <p className="whitespace-pre-line font-medium m-0">{msg.text}</p>
 
-                                {/* Grounded Source Citations */}
-                                {msg.sources && msg.sources.length > 0 && (
-                                    <div className="mt-3 pt-3 border-t border-emerald-900/60 space-y-1.5">
-                                        <span className="text-[10px] font-extrabold text-amber-400 uppercase tracking-wider flex items-center gap-1">
-                                            <Bookmark className="w-3 h-3" /> Grounded Knowledge Sources:
-                                        </span>
-                                        {msg.sources.map((src, sIdx) => (
-                                            <div
-                                                key={sIdx}
-                                                className="p-2 bg-[#02130c] rounded-xl border border-emerald-900/60 text-xs flex items-center justify-between"
+                                    {/* Grounded Source Citations */}
+                                    {msg.sources && msg.sources.length > 0 && (
+                                        <div className="mt-3 pt-3 border-t border-[var(--border-sage)] space-y-2">
+                                            <span className="text-[12px] font-bold text-[var(--brand-forest)] uppercase tracking-[0.06em] flex items-center gap-1.5">
+                                                <Bookmark className="w-3.5 h-3.5" aria-hidden="true" />
+                                                <span>Campus Sources</span>
+                                            </span>
+                                            {msg.sources.map((src, sIdx) => (
+                                                <div
+                                                    key={sIdx}
+                                                    className="p-2.5 bg-[var(--bg-surface)] rounded-[10px] border border-[var(--border-sage)] text-[13px] flex flex-wrap items-center justify-between gap-2"
+                                                >
+                                                    <span className="font-bold text-[var(--text-primary)]">{src.title}</span>
+                                                    <StatusBadge variant="blue-soft">{src.category}</StatusBadge>
+                                                </div>
+                                            ))}
+                                        </div>
+                                    )}
+
+                                    {/* Navigation Action Buttons */}
+                                    {msg.navigationAction && (
+                                        <div className="mt-3 pt-2 flex flex-wrap gap-2.5">
+                                            <button
+                                                type="button"
+                                                onClick={() =>
+                                                    handleTriggerNavigation(
+                                                        msg.navigationAction!.toBuildingId,
+                                                        msg.navigationAction!.toNodeId
+                                                    )
+                                                }
+                                                className="rmk-btn-primary flex-1 min-w-[160px]"
                                             >
-                                                <span className="font-bold text-emerald-200">{src.title}</span>
-                                                <span className="text-[10px] px-2 py-0.5 bg-emerald-950 text-amber-300 rounded border border-emerald-800">
-                                                    {src.category}
-                                                </span>
-                                            </div>
-                                        ))}
-                                    </div>
-                                )}
+                                                <Navigation className="w-4 h-4" aria-hidden="true" />
+                                                <span>{msg.navigationAction.label}</span>
+                                            </button>
 
-                                {/* Interactive Navigation Action Buttons */}
-                                {msg.navigationAction && (
-                                    <div className="mt-3 pt-2 grid grid-cols-2 gap-2">
-                                        <button
-                                            onClick={() =>
-                                                handleTriggerNavigation(
-                                                    msg.navigationAction!.toBuildingId,
-                                                    msg.navigationAction!.toNodeId
-                                                )
-                                            }
-                                            className="w-full py-2.5 px-3 bg-gradient-to-r from-emerald-600 to-emerald-500 hover:from-emerald-500 hover:to-emerald-400 text-white font-extrabold rounded-xl text-xs flex items-center justify-center gap-1.5 shadow-lg shadow-emerald-950 border border-emerald-300/30 transition-all active:scale-95"
-                                        >
-                                            <Navigation className="w-3.5 h-3.5 fill-white" />
-                                            <span>{msg.navigationAction.label}</span>
-                                        </button>
+                                            <button
+                                                type="button"
+                                                onClick={() =>
+                                                    handleTriggerNavigation(msg.navigationAction!.toBuildingId)
+                                                }
+                                                className="rmk-btn-secondary flex-1 min-w-[140px]"
+                                            >
+                                                <MapPin className="w-4 h-4" aria-hidden="true" />
+                                                <span>View on Map</span>
+                                            </button>
+                                        </div>
+                                    )}
+                                </div>
 
-                                        <button
-                                            onClick={() =>
-                                                handleTriggerNavigation(
-                                                    msg.navigationAction!.toBuildingId
-                                                )
-                                            }
-                                            className="w-full py-2.5 px-3 bg-[#021810] hover:bg-[#063323] text-amber-300 font-extrabold rounded-xl text-xs flex items-center justify-center gap-1.5 border border-amber-500/40 transition-all"
-                                        >
-                                            <MapPin className="w-3.5 h-3.5 text-amber-400" />
-                                            <span>VIEW ON MAP</span>
-                                        </button>
-                                    </div>
-                                )}
+                                <span
+                                    className={`text-[12px] text-[var(--text-secondary)] block px-1 tabular-nums ${
+                                        isUser ? 'text-right' : 'text-left'
+                                    }`}
+                                >
+                                    {msg.timestamp}
+                                </span>
                             </div>
 
-                            <span className={`text-[10px] text-emerald-400/60 block px-2 ${msg.sender === 'user' ? 'text-right' : 'text-left'}`}>
-                                {msg.timestamp}
-                            </span>
+                            {isUser && (
+                                <div
+                                    aria-hidden="true"
+                                    className="w-9 h-9 rounded-[10px] bg-[var(--brand-accent)] text-white flex items-center justify-center shrink-0 mt-1"
+                                >
+                                    <User className="w-5 h-5" />
+                                </div>
+                            )}
                         </div>
+                    );
+                })}
 
-                        {msg.sender === 'user' && (
-                            <div className="p-2 bg-emerald-900/60 border border-emerald-700 text-emerald-200 rounded-xl shrink-0 mt-1">
-                                <User className="w-4 h-4" />
-                            </div>
-                        )}
+                {isLoading && (
+                    <div className="flex items-center gap-3">
+                        <div className="w-9 h-9 rounded-[10px] bg-[var(--brand-mint)] border border-[var(--border-sage)] text-[var(--brand-forest)] flex items-center justify-center shrink-0">
+                            <Loader2 className="w-5 h-5 animate-spin" aria-hidden="true" />
+                        </div>
+                        <div className="px-4 py-3 rounded-[16px] bg-[var(--bg-canvas)] border border-[var(--border-sage)] text-[14px] font-medium text-[var(--text-secondary)]">
+                            Checking campus directory...
+                        </div>
                     </div>
-                ))}
+                )}
             </div>
 
-            {/* Suggested Question Pills */}
-            <div className="py-2.5 overflow-x-auto flex items-center gap-2 border-t border-emerald-900/60 scrollbar-none">
-                <div className="flex items-center gap-1 px-2 py-1 bg-amber-500/10 border border-amber-500/30 rounded-lg text-amber-400 shrink-0">
-                    <Lightbulb className="w-3.5 h-3.5" />
-                    <span className="text-[10px] font-extrabold uppercase tracking-wider">Suggested Questions:</span>
+            {/* Suggested Prompts */}
+            <div className="py-2.5 overflow-x-auto flex items-center gap-2 border-t border-[var(--border-sage)]">
+                <div className="flex items-center gap-1.5 px-2.5 py-1.5 bg-[#FDF4E3] border border-[#F0D29C] rounded-[8px] text-[#8A5300] shrink-0">
+                    <Lightbulb className="w-3.5 h-3.5" aria-hidden="true" />
+                    <span className="text-[12px] font-bold uppercase tracking-[0.06em]">Suggested</span>
                 </div>
                 {QUICK_PROMPTS.map((prompt, idx) => (
                     <button
                         key={idx}
-                        onClick={() => handleSendMessage(prompt)}
-                        className="px-3 py-1.5 bg-[#052419] hover:bg-emerald-900/80 text-emerald-200 hover:text-white rounded-xl text-xs font-semibold border border-emerald-800/80 whitespace-nowrap transition-all shadow-sm active:scale-95"
+                        type="button"
+                        onClick={() => void handleSendMessage(prompt)}
+                        className="min-h-[40px] px-3.5 bg-[var(--bg-canvas)] hover:bg-[var(--brand-mint)] text-[var(--brand-forest)] rounded-[10px] text-[13px] font-semibold border border-[var(--border-sage)] hover:border-[var(--brand-accent)] whitespace-nowrap transition-colors shrink-0"
                     >
                         {prompt}
                     </button>
                 ))}
             </div>
 
-            {/* Input Control Box */}
-            <div className="pt-3 border-t border-emerald-900/60 flex items-center gap-3">
+            {/* Input Form */}
+            <form
+                onSubmit={e => {
+                    e.preventDefault();
+                    void handleSendMessage();
+                }}
+                className="pt-3 border-t border-[var(--border-sage)] flex items-center gap-2.5"
+            >
                 <button
+                    type="button"
                     onClick={handleVoiceToggle}
-                    className={`p-3.5 rounded-2xl border transition-all ${isListening
-                            ? 'bg-rose-600 text-white border-rose-400 animate-pulse shadow-lg shadow-rose-950'
-                            : 'bg-[#052419] text-amber-400 border-emerald-800 hover:bg-emerald-900'
-                        }`}
-                    title={isListening ? 'Stop Listening' : 'Speak to AI'}
+                    aria-label={isListening ? 'Stop voice input' : 'Speak your question'}
+                    aria-pressed={isListening}
+                    className={`min-w-[52px] min-h-[52px] rounded-[12px] border flex items-center justify-center transition-colors shrink-0 ${
+                        isListening
+                            ? 'bg-[#B71C1C] text-white border-[#B71C1C]'
+                            : 'bg-[var(--brand-mint)] text-[var(--brand-forest)] border-[var(--border-sage)] hover:bg-[var(--brand-accent)] hover:text-white hover:border-[var(--brand-accent)]'
+                    }`}
                 >
-                    {isListening ? <MicOff className="w-5 h-5" /> : <Mic className="w-5 h-5" />}
+                    {isListening ? <MicOff className="w-5 h-5" aria-hidden="true" /> : <Mic className="w-5 h-5" aria-hidden="true" />}
                 </button>
 
                 <input
@@ -245,19 +363,20 @@ export const AIChatKiosk: React.FC<{ onNavigateToMap?: () => void }> = ({ onNavi
                     type="text"
                     value={inputQuery}
                     onChange={e => setInputQuery(e.target.value)}
-                    onKeyDown={e => e.key === 'Enter' && handleSendMessage()}
-                    placeholder="Search buildings, departments, labs, facilities, hostels, bus routes..."
-                    className="flex-1 px-5 py-3.5 bg-[#052419] border border-emerald-800/80 rounded-2xl text-sm text-white placeholder-emerald-400/50 focus:outline-none focus:border-amber-500 transition-colors font-medium"
+                    placeholder="Ask about buildings, departments, labs, hostels, or bus routes..."
+                    className="rmk-input flex-1 px-4 min-h-[52px]"
                 />
 
                 <button
-                    onClick={() => handleSendMessage()}
+                    type="submit"
+                    disabled={!inputQuery.trim() || isLoading}
                     aria-label="Send question"
-                    className="p-3.5 bg-gradient-to-r from-emerald-600 to-emerald-500 hover:from-emerald-500 hover:to-emerald-400 text-white rounded-2xl border border-emerald-400/40 shadow-lg shadow-emerald-950 transition-all active:scale-95"
+                    className="rmk-btn-primary !min-h-[52px] !px-5 shrink-0"
                 >
-                    <Send className="w-5 h-5" />
+                    <Send className="w-4 h-4" aria-hidden="true" />
+                    <span className="hidden sm:inline">Send</span>
                 </button>
-            </div>
+            </form>
         </div>
     );
 };

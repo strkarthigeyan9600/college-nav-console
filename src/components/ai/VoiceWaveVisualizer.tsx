@@ -7,16 +7,20 @@ export const VoiceWaveVisualizer: React.FC = () => {
     if (!isListening && !isSpeaking) return null;
 
     return (
-        <div className="flex items-center justify-center gap-1.5 py-3 px-6 bg-slate-900/90 backdrop-blur-md rounded-2xl border border-sky-500/40 shadow-xl animate-fade-in">
-            <span className="text-xs font-bold text-sky-400 uppercase tracking-wider mr-2">
-                {isListening ? 'Listening to Kiosk Voice...' : 'AI Speaking...'}
+        <div
+            role="status"
+            aria-live="polite"
+            className="flex items-center justify-center gap-1.5 py-2 px-4 bg-[var(--brand-mint)] rounded-[12px] border border-[var(--border-sage)]"
+        >
+            <span className="text-[13px] font-bold text-[var(--brand-forest)] uppercase tracking-wider mr-1.5">
+                {isListening ? 'Listening...' : 'Speaking...'}
             </span>
-            {Array.from({ length: 9 }).map((_, idx) => {
-                const height = Math.max(8, Math.min(36, audioLevel * (idx % 2 === 0 ? 40 : 25) + 10));
+            {Array.from({ length: 7 }).map((_, idx) => {
+                const height = Math.max(8, Math.min(26, audioLevel * (idx % 2 === 0 ? 28 : 18) + 8));
                 return (
                     <div
                         key={idx}
-                        className="w-1.5 bg-gradient-to-t from-sky-500 to-emerald-400 rounded-full transition-all duration-100 ease-in-out"
+                        className="w-1 bg-[var(--brand-accent)] rounded-full transition-all duration-100 ease-in-out"
                         style={{ height: `${height}px` }}
                     />
                 );

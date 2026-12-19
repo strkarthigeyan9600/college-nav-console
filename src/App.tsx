@@ -1,16 +1,18 @@
-import React, { useState, useCallback, useEffect } from 'react';
+import React, { useState, useCallback, useEffect, useRef } from 'react';
 import { AnimatePresence, MotionConfig, motion } from 'framer-motion';
 import './components/kiosk/kiosk.css';
 import { LanguageProvider, useLanguage } from './context/LanguageContext';
 import { VoiceProvider } from './context/VoiceContext';
 import { NavigationProvider, useNavigation } from './context/NavigationContext';
 import { AuthProvider } from './context/AuthContext';
+import { ToastProvider } from './context/ToastContext';
 import { kioskConfig } from './config/kiosk';
 import { KioskHome, KioskScreen, KIOSK_SCREEN_LABELS } from './components/kiosk/KioskHome';
 import { KioskTopBar } from './components/kiosk/KioskTopBar';
 import { IdlePromptModal } from './components/kiosk/IdlePromptModal';
 import { useKioskIdle } from './components/kiosk/useKioskIdle';
 import { QRHandoffModal } from './components/common/QRHandoffModal';
+import { BackToTop } from './components/common/UIPrimitives';
 import { EmergencySOSModal } from './components/modules/EmergencySOSModal';
 import { CampusMap2D } from './components/navigation/CampusMap2D';
 import { AIChatKiosk } from './components/ai/AIChatKiosk';
@@ -29,6 +31,7 @@ const DECOR_IDLE_PAUSE_MS = 20000;
 const KioskShell: React.FC = () => {
     const { currentLanguage, setLanguage } = useLanguage();
     const { isQRModalOpen, setQRModalOpen, clearRoute } = useNavigation();
+    const mainScrollRef = useRef<HTMLElement>(null);
 
     const [history, setHistory] = useState<KioskScreen[]>(() =>
         new URLSearchParams(window.location.search).has('to')
@@ -36,7 +39,6 @@ const KioskShell: React.FC = () => {
             : ['home']
     );
     const [isEmergencyModalOpen, setEmergencyModalOpen] = useState(false);
-    const [highContrast, setHighContrast] = useState(false);
     const [searchDraft, setSearchDraft] = useState('');
     const [isDecorIdle, setIsDecorIdle] = useState(false);
 
@@ -57,11 +59,13 @@ const KioskShell: React.FC = () => {
             if (prev[prev.length - 1] === screen) return prev;
             return [...prev, screen];
         });
+        mainScrollRef.current?.scrollTo({ top: 0 });
         window.scrollTo(0, 0);
     }, []);
 
     const goBack = useCallback(() => {
         setHistory(prev => (prev.length > 1 ? prev.slice(0, -1) : ['home']));
+        mainScrollRef.current?.scrollTo({ top: 0 });
         window.scrollTo(0, 0);
     }, []);
 
@@ -69,6 +73,7 @@ const KioskShell: React.FC = () => {
         setHistory(['home']);
         setEmergencyModalOpen(false);
         setQRModalOpen(false);
+        mainScrollRef.current?.scrollTo({ top: 0 });
         window.scrollTo(0, 0);
     }, [setQRModalOpen]);
 
@@ -77,10 +82,10 @@ const KioskShell: React.FC = () => {
         setEmergencyModalOpen(false);
         setQRModalOpen(false);
         setSearchDraft('');
-        setHighContrast(false);
         setLanguage(kioskConfig.defaultLanguage);
         sessionStorage.removeItem('campus-prompt');
         clearRoute();
+        mainScrollRef.current?.scrollTo({ top: 0 });
         window.scrollTo(0, 0);
     }, [clearRoute, setLanguage, setQRModalOpen]);
 
@@ -89,7 +94,6 @@ const KioskShell: React.FC = () => {
         isEmergencyModalOpen ||
         isQRModalOpen ||
         searchDraft.length > 0 ||
-        highContrast ||
         currentLanguage !== kioskConfig.defaultLanguage;
 
     const {
@@ -127,7 +131,7 @@ const KioskShell: React.FC = () => {
 
     return (
         <div
-            className={`kiosk-shell mode-${kioskConfig.mode} ${highContrast ? 'kiosk-a11y' : ''}`}
+            className={`kiosk-shell mode-${kioskConfig.mode}`}
             data-kiosk-mode={kioskConfig.mode}
             data-kiosk-orientation={kioskConfig.orientation}
         >
@@ -139,7 +143,7 @@ const KioskShell: React.FC = () => {
                         initial={{ opacity: 0 }}
                         animate={{ opacity: 1 }}
                         exit={{ opacity: 0 }}
-                        transition={{ duration: 0.2 }}
+                        transition={{ duration: 0.18 }}
                     >
                         <KioskTopBar
                             isHome={true}
@@ -147,13 +151,9 @@ const KioskShell: React.FC = () => {
                             onBack={goBack}
                             onHome={goHome}
                             onOpenEmergency={() => setEmergencyModalOpen(true)}
-                            highContrast={highContrast}
-                            onToggleHighContrast={() => setHighContrast(prev => !prev)}
                         />
                         <KioskHome
                             onNavigate={navigateTo}
-                            highContrast={highContrast}
-                            onToggleHighContrast={() => setHighContrast(prev => !prev)}
                             orientation={kioskConfig.orientation}
                             searchDraft={searchDraft}
                             onSearchDraftChange={setSearchDraft}
@@ -164,10 +164,10 @@ const KioskShell: React.FC = () => {
                     <motion.div
                         key={`kiosk-module-${currentScreen}`}
                         className="kiosk-module-screen"
-                        initial={{ opacity: 0, y: 10 }}
+                        initial={{ opacity: 0, y: 8 }}
                         animate={{ opacity: 1, y: 0 }}
                         exit={{ opacity: 0, y: -6 }}
-                        transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
+                        transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
                     >
                         <KioskTopBar
                             isHome={false}
@@ -176,11 +176,9 @@ const KioskShell: React.FC = () => {
                             onBack={goBack}
                             onHome={goHome}
                             onOpenEmergency={() => setEmergencyModalOpen(true)}
-                            highContrast={highContrast}
-                            onToggleHighContrast={() => setHighContrast(prev => !prev)}
                         />
 
-                        <main id="main-content" className="kiosk-module-content">
+                        <main ref={mainScrollRef} id="main-content" className="kiosk-module-content">
                             {currentScreen === 'navigation' && (
                                 <div className="kiosk-module-inner max-w-7xl mx-auto">
                                     <CampusMap2D />
@@ -218,7 +216,7 @@ const KioskShell: React.FC = () => {
                             )}
                             {currentScreen === 'guide' && (
                                 <div className="kiosk-module-inner max-w-6xl mx-auto">
-                                    <StudentParentGuideModule />
+                                    <StudentParentGuideModule onNavigate={navigateTo} />
                                 </div>
                             )}
                             {currentScreen === 'about' && (
@@ -237,6 +235,8 @@ const KioskShell: React.FC = () => {
                                 </div>
                             )}
                         </main>
+
+                        <BackToTop containerRef={mainScrollRef} />
                     </motion.div>
                 )}
             </AnimatePresence>
@@ -261,13 +261,15 @@ export const App: React.FC = () => {
     return (
         <MotionConfig reducedMotion="user">
             <LanguageProvider>
-                <VoiceProvider>
-                    <NavigationProvider>
-                        <AuthProvider>
-                            <KioskShell />
-                        </AuthProvider>
-                    </NavigationProvider>
-                </VoiceProvider>
+                <ToastProvider>
+                    <VoiceProvider>
+                        <NavigationProvider>
+                            <AuthProvider>
+                                <KioskShell />
+                            </AuthProvider>
+                        </NavigationProvider>
+                    </VoiceProvider>
+                </ToastProvider>
             </LanguageProvider>
         </MotionConfig>
     );

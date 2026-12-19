@@ -12,10 +12,10 @@
    RMK CAMPUS NAVIGATION — routing module
    ============================================================ */
 :root{
-  /* interface — AI Campus UI theme */
-  --forest:#001f19; --green:#009677; --sage:#008066; --leaf:#e6f4f1;
-  --paper:#f0f9f6; --ink:#021c16; --ink-soft:#2e5a50; --line:#b2dfd6;
-  --signal:#00e6a8;                 /* the live route */
+  /* interface — R.M.K. Engineering College Official Brand Palette */
+  --forest:#005633; --green:#1E7E52; --sage:#1E7E52; --leaf:#E5F2EA;
+  --paper:#F8F9F5; --ink:#122116; --ink-soft:#4B5A4E; --line:#E4EBE2;
+  --signal:#D98C1E;                 /* amber route highlight */
   /* map illustration */
   --turf:#A7C98B; --turf-dk:#8FBA75; --turf-lt:#BCD79E;
   --tree:#4C8A47; --tree-lt:#6AA95A;
@@ -42,16 +42,16 @@ button{font:inherit;color:inherit;cursor:pointer}
 .console{display:flex;flex-direction:column;height:100dvh;min-height:520px}
 .topbar{display:flex;align-items:center;gap:14px;padding:11px 18px;background:var(--forest);
   color:#EAF4E8;flex:0 0 auto}
-.crest{width:32px;height:32px;border-radius:9px;background:var(--signal);color:var(--forest);
+.crest{width:32px;height:32px;border-radius:9px;background:var(--signal);color:#122116;
   display:grid;place-items:center;font-family:"Barlow Condensed",sans-serif;font-weight:700;
   font-size:15px;flex:0 0 auto}
 .topbar h1{margin:0;font-size:17px;letter-spacing:.13em}
-.topbar .where{font-size:11.5px;letter-spacing:.16em;color:#8FBF9C;margin-top:3px}
+.topbar .where{font-size:11.5px;letter-spacing:.16em;color:#E5F2EA;margin-top:3px}
 .topbar .spacer{flex:1}
-.chip-ghost{background:transparent;border:1px solid #2F6444;color:#BFE0C6;border-radius:999px;
+.chip-ghost{background:transparent;border:1px solid rgba(255,255,255,.35);color:#FFFFFF;border-radius:999px;
   padding:7px 13px;font-size:11px;letter-spacing:.12em;font-family:"Barlow Condensed",sans-serif;
   text-transform:uppercase;font-weight:600}
-.chip-ghost[aria-pressed="true"]{background:var(--signal);border-color:var(--signal);color:var(--forest)}
+.chip-ghost[aria-pressed="true"]{background:var(--signal);border-color:var(--signal);color:#122116}
 .body{display:flex;flex:1 1 auto;min-height:0}
 
 /* ---------- rail ---------- */
@@ -96,10 +96,10 @@ button{font:inherit;color:inherit;cursor:pointer}
   background:transparent;border-radius:10px}
 .item:hover{background:var(--leaf)}
 .item .swatch{width:9px;height:26px;border-radius:3px;flex:0 0 auto}
-.item .code{font-family:"IBM Plex Mono",monospace;font-size:10.5px;font-weight:600;background:#EDF3EA;
+.item .code{font-family:"IBM Plex Mono",monospace;font-size:10.5px;font-weight:600;background:#E5F2EA;
   color:var(--forest);border-radius:6px;padding:5px 6px;flex:0 0 auto}
 .item.isfrom .code{background:var(--green);color:#fff}
-.item.isto .code{background:var(--forest);color:var(--signal)}
+.item.isto .code{background:var(--signal);color:#122116}
 .item .nm{font-size:13.5px;line-height:1.25}
 .item .sb{font-size:11.5px;color:var(--ink-soft);margin-top:2px;line-height:1.3}
 .item .no{margin-left:auto;font-family:"IBM Plex Mono",monospace;font-size:11px;color:#A8BCAC}
@@ -124,15 +124,15 @@ button{font:inherit;color:inherit;cursor:pointer}
   border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow);overflow:hidden;display:none}
 .card.on{display:block}
 .card .head{background:var(--forest);color:#fff;padding:13px 15px}
-.card .head .eyebrow{font-size:9.5px;letter-spacing:.2em;color:#8FBF9C}
+.card .head .eyebrow{font-size:9.5px;letter-spacing:.2em;color:#E5F2EA}
 .card .head .legs{display:flex;align-items:baseline;gap:12px;margin-top:7px}
 .card .head .big{font-family:"IBM Plex Mono",monospace;font-size:23px;font-weight:600;letter-spacing:-.02em}
-.card .head .sub{font-size:12px;color:#BFE0C6}
+.card .head .sub{font-size:12px;color:#E5F2EA}
 .steps{max-height:238px;overflow-y:auto;padding:6px}
 .step{display:flex;gap:11px;padding:9px 10px;border-radius:10px;width:100%;text-align:left;border:0;
   background:transparent;align-items:flex-start}
 .step:hover,.step.lit{background:var(--leaf)}
-.step .ic{width:26px;height:26px;border-radius:8px;background:#EDF3EA;color:var(--forest);
+.step .ic{width:26px;height:26px;border-radius:8px;background:#E5F2EA;color:var(--forest);
   display:grid;place-items:center;flex:0 0 auto}
 .step .ic svg{width:15px;height:15px}
 .step .t{font-size:13px;line-height:1.3}

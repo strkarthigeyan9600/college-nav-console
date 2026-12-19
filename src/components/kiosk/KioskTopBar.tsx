@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { ArrowLeft, Home, Globe, Eye, Check, X, ShieldAlert } from 'lucide-react';
+import { ArrowLeft, Home, Globe, Check, X, ShieldAlert } from 'lucide-react';
 import { useLanguage, SUPPORTED_LANGUAGES } from '../../context/LanguageContext';
 
 export interface KioskTopBarProps {
@@ -9,39 +9,15 @@ export interface KioskTopBarProps {
     onBack: () => void;
     onHome: () => void;
     onOpenEmergency: () => void;
-    highContrast: boolean;
-    onToggleHighContrast: () => void;
 }
 
-export const KioskTopBar: React.FC<KioskTopBarProps> = ({
-    isHome,
-    screenTitle,
-    canGoBack,
-    onBack,
-    onHome,
-    onOpenEmergency,
-    highContrast,
-    onToggleHighContrast,
-}) => {
-    const { currentLanguage, setLanguage } = useLanguage();
+const LiveClock: React.FC = () => {
     const [now, setNow] = useState(() => new Date());
-    const [langModalOpen, setLangModalOpen] = useState(false);
 
     useEffect(() => {
         const timer = setInterval(() => setNow(new Date()), 10000);
         return () => clearInterval(timer);
     }, []);
-
-    useEffect(() => {
-        if (!langModalOpen) return;
-        const onKeyDown = (e: KeyboardEvent) => {
-            if (e.key === 'Escape') setLangModalOpen(false);
-        };
-        window.addEventListener('keydown', onKeyDown);
-        return () => window.removeEventListener('keydown', onKeyDown);
-    }, [langModalOpen]);
-
-    const activeLang = SUPPORTED_LANGUAGES.find(l => l.code === currentLanguage) || SUPPORTED_LANGUAGES[0];
 
     const timeString = now.toLocaleTimeString('en-IN', {
         hour: 'numeric',
@@ -57,6 +33,36 @@ export const KioskTopBar: React.FC<KioskTopBarProps> = ({
     });
 
     return (
+        <div className="kiosk-clock" aria-label={`Current time ${timeString}, ${dateString}`}>
+            <strong className="kiosk-clock-time">{timeString}</strong>
+            <span className="kiosk-clock-date">{dateString}</span>
+        </div>
+    );
+};
+
+export const KioskTopBar: React.FC<KioskTopBarProps> = ({
+    isHome,
+    screenTitle,
+    canGoBack,
+    onBack,
+    onHome,
+    onOpenEmergency,
+}) => {
+    const { currentLanguage, setLanguage } = useLanguage();
+    const [langModalOpen, setLangModalOpen] = useState(false);
+
+    useEffect(() => {
+        if (!langModalOpen) return;
+        const onKeyDown = (e: KeyboardEvent) => {
+            if (e.key === 'Escape') setLangModalOpen(false);
+        };
+        window.addEventListener('keydown', onKeyDown);
+        return () => window.removeEventListener('keydown', onKeyDown);
+    }, [langModalOpen]);
+
+    const activeLang = SUPPORTED_LANGUAGES.find(l => l.code === currentLanguage) || SUPPORTED_LANGUAGES[0];
+
+    return (
         <>
             <header className="kiosk-topbar">
                 <div className="kiosk-topbar-left">
@@ -69,7 +75,7 @@ export const KioskTopBar: React.FC<KioskTopBarProps> = ({
                                 className="kiosk-action-btn kiosk-back-btn"
                                 aria-label="Go back"
                             >
-                                <ArrowLeft size={24} aria-hidden="true" />
+                                <ArrowLeft size={20} aria-hidden="true" />
                                 <span>Back</span>
                             </button>
                             <button
@@ -78,7 +84,7 @@ export const KioskTopBar: React.FC<KioskTopBarProps> = ({
                                 className="kiosk-action-btn kiosk-home-btn"
                                 aria-label="Go to Home screen"
                             >
-                                <Home size={32} aria-hidden="true" />
+                                <Home size={20} aria-hidden="true" />
                                 <span>Home</span>
                             </button>
                         </div>
@@ -105,10 +111,7 @@ export const KioskTopBar: React.FC<KioskTopBarProps> = ({
                 </div>
 
                 <div className="kiosk-topbar-right">
-                    <div className="kiosk-clock" aria-label={`Current time ${timeString}, ${dateString}`}>
-                        <strong className="kiosk-clock-time">{timeString}</strong>
-                        <span className="kiosk-clock-date">{dateString}</span>
-                    </div>
+                    <LiveClock />
 
                     <button
                         type="button"
@@ -117,27 +120,17 @@ export const KioskTopBar: React.FC<KioskTopBarProps> = ({
                         aria-label={`Change language, current ${activeLang.name}`}
                         aria-haspopup="dialog"
                     >
-                        <Globe size={22} aria-hidden="true" />
+                        <Globe size={19} aria-hidden="true" />
                         <span>{activeLang.nativeName}</span>
                     </button>
 
-                    <button
-                        type="button"
-                        onClick={onToggleHighContrast}
-                        aria-pressed={highContrast}
-                        className={`kiosk-action-btn kiosk-util-btn ${highContrast ? 'is-active' : ''}`}
-                        aria-label="Toggle large text and high contrast mode"
-                    >
-                        <Eye size={22} aria-hidden="true" />
-                        <span>{highContrast ? 'Standard View' : 'High Contrast'}</span>
-                    </button>
                     <button
                         type="button"
                         onClick={onOpenEmergency}
                         className="kiosk-sos-header-btn"
                         aria-label="Emergency SOS"
                     >
-                        <ShieldAlert size={20} aria-hidden="true" />
+                        <ShieldAlert size={19} aria-hidden="true" />
                         <span>SOS</span>
                     </button>
                 </div>
@@ -149,6 +142,9 @@ export const KioskTopBar: React.FC<KioskTopBarProps> = ({
                     role="dialog"
                     aria-modal="true"
                     aria-labelledby="kiosk-lang-title"
+                    onClick={e => {
+                        if (e.target === e.currentTarget) setLangModalOpen(false);
+                    }}
                 >
                     <div className="kiosk-modal-card kiosk-lang-modal">
                         <div className="kiosk-modal-header">
@@ -162,7 +158,7 @@ export const KioskTopBar: React.FC<KioskTopBarProps> = ({
                                 className="kiosk-action-btn kiosk-modal-close"
                                 aria-label="Close language selector"
                             >
-                                <X size={26} aria-hidden="true" />
+                                <X size={22} aria-hidden="true" />
                             </button>
                         </div>
 
@@ -187,7 +183,7 @@ export const KioskTopBar: React.FC<KioskTopBarProps> = ({
                                             <strong>{lang.nativeName}</strong>
                                             <small>{lang.name}</small>
                                         </span>
-                                        {selected && <Check size={22} aria-hidden="true" className="kiosk-lang-check" />}
+                                        {selected && <Check size={20} aria-hidden="true" className="kiosk-lang-check" />}
                                     </button>
                                 );
                             })}

@@ -3,6 +3,7 @@ import { Mic, MicOff, Search } from 'lucide-react';
 import { useReducedMotion } from 'framer-motion';
 import { HERO_SLIDES, HeroSlide } from '../../config/heroSlides';
 import { useVoice } from '../../context/VoiceContext';
+import { useLanguage } from '../../context/LanguageContext';
 
 export interface AssistantHeroSlideshowProps {
     slides?: HeroSlide[];
@@ -25,6 +26,7 @@ export const AssistantHeroSlideshow: React.FC<AssistantHeroSlideshowProps> = ({
 }) => {
     const prefersReducedMotion = useReducedMotion();
     const { isListening, voiceError, startListening, stopListening } = useVoice();
+    const { currentLanguage, t } = useLanguage();
     const [activeIndex, setActiveIndex] = useState(0);
     const [isInputFocused, setIsInputFocused] = useState(false);
 
@@ -58,17 +60,19 @@ export const AssistantHeroSlideshow: React.FC<AssistantHeroSlideshowProps> = ({
             <div className="kiosk-assistant-scrim" aria-hidden="true" />
 
             <div className="kiosk-assistant-content">
-                <h2 id="kiosk-assistant-heading">Ask the Campus Assistant</h2>
+                <h2 id="kiosk-assistant-heading">
+                    {currentLanguage === 'en' ? 'Ask the Campus Assistant' : t('aiAssistant')}
+                </h2>
 
                 <form className="kiosk-ask-bar" onSubmit={onSubmitQuery} role="search">
-                    <Search size={22} aria-hidden="true" className="kiosk-ask-icon" />
+                    <Search size={20} aria-hidden="true" className="kiosk-ask-icon" />
                     <input
                         type="text"
                         value={searchDraft}
                         onChange={e => onSearchDraftChange(e.target.value)}
                         onFocus={() => setIsInputFocused(true)}
                         onBlur={() => setIsInputFocused(false)}
-                        placeholder="Ask a question..."
+                        placeholder={currentLanguage === 'en' ? 'Ask a question...' : t('askAnything')}
                         aria-label="Ask the Campus Assistant"
                         className="kiosk-ask-input"
                     />
@@ -84,15 +88,24 @@ export const AssistantHeroSlideshow: React.FC<AssistantHeroSlideshowProps> = ({
                         }}
                         aria-label={isListening ? 'Stop voice input' : 'Start voice input'}
                         aria-pressed={isListening}
+                        title={isListening ? 'Listening... tap to stop' : 'Speak your question'}
                     >
                         {isListening
-                            ? <MicOff size={32} aria-hidden="true" />
-                            : <Mic size={32} aria-hidden="true" />}
+                            ? <MicOff size={22} aria-hidden="true" />
+                            : <Mic size={22} aria-hidden="true" />}
                     </button>
-                    <button type="submit" className="kiosk-btn-fill kiosk-ask-submit">
+                    <button type="submit" className="kiosk-ask-submit">
                         <span>Ask</span>
                     </button>
                 </form>
+
+                {isListening && (
+                    <p className="text-[13px] font-semibold text-[#E5F2EA] m-0 flex items-center gap-2" role="status">
+                        <span className="w-2 h-2 rounded-full bg-[#D98C1E] animate-pulse" aria-hidden="true" />
+                        Listening... speak your question clearly
+                    </p>
+                )}
+
                 {voiceError && (
                     <p className="kiosk-voice-error" role="status">
                         {voiceError}

@@ -12,16 +12,24 @@ export interface CampusEventsSlideshowProps {
 
 const SLIDE_INTERVAL_MS = 5000;
 
+function parseEventDateLocal(rawDate: string): Date | null {
+    const iso = rawDate.trim().match(/^(\d{4})-(\d{2})-(\d{2})$/);
+    if (iso) return new Date(Number(iso[1]), Number(iso[2]) - 1, Number(iso[3]));
+    const parsed = new Date(rawDate);
+    return Number.isNaN(parsed.getTime()) ? null : parsed;
+}
+
 function getEventDateDisplay(rawDate: string) {
-    const date = new Date(rawDate);
-    if (Number.isNaN(date.getTime())) {
+    const date = parseEventDateLocal(rawDate);
+    if (!date) {
         return { day: rawDate, month: '', fullDate: rawDate };
     }
 
-    const format = (options: Intl.DateTimeFormatOptions) => date.toLocaleDateString('en-IN', {
-        ...options,
-        timeZone: 'Asia/Kolkata',
-    });
+    const format = (options: Intl.DateTimeFormatOptions) =>
+        date.toLocaleDateString('en-IN', {
+            ...options,
+            timeZone: 'Asia/Kolkata',
+        });
 
     return {
         day: format({ day: 'numeric' }),
@@ -87,7 +95,7 @@ export const CampusEventsSlideshow: React.FC<CampusEventsSlideshowProps> = ({
                                 initial={prefersReducedMotion ? false : { opacity: 0 }}
                                 animate={{ opacity: 1 }}
                                 exit={prefersReducedMotion ? undefined : { opacity: 0 }}
-                                transition={{ duration: prefersReducedMotion ? 0 : 0.3 }}
+                                transition={{ duration: prefersReducedMotion ? 0 : 0.25 }}
                             >
                                 <span
                                     className="kiosk-event-date-badge"
@@ -104,11 +112,11 @@ export const CampusEventsSlideshow: React.FC<CampusEventsSlideshowProps> = ({
                                     {currentSlide.title}
                                 </span>
                                 <span className="kiosk-event-strip-time">
-                                    <Clock size={22} aria-hidden="true" />
+                                    <Clock size={16} aria-hidden="true" />
                                     <span>{currentSlide.time}</span>
                                 </span>
                                 <span className="kiosk-event-compact-venue">
-                                    <MapPin size={22} aria-hidden="true" />
+                                    <MapPin size={16} aria-hidden="true" />
                                     <span>{currentSlide.location}</span>
                                 </span>
                             </motion.button>
@@ -131,19 +139,23 @@ export const CampusEventsSlideshow: React.FC<CampusEventsSlideshowProps> = ({
                     role="dialog"
                     aria-modal="true"
                     aria-labelledby="kiosk-event-detail-title"
+                    onClick={e => {
+                        if (e.target === e.currentTarget) setSelectedEvent(null);
+                    }}
                 >
                     <div className="kiosk-modal-card kiosk-event-detail-modal">
                         <div className="kiosk-modal-header">
                             <div>
+                                <span className="rmk-badge rmk-badge-mint mb-2">{selectedEvent.category}</span>
                                 <h2 id="kiosk-event-detail-title">{selectedEvent.title}</h2>
                             </div>
                             <button
                                 type="button"
                                 onClick={() => setSelectedEvent(null)}
-                                className="kiosk-btn-outline kiosk-modal-close"
+                                className="kiosk-action-btn kiosk-modal-close"
                                 aria-label="Close event details"
                             >
-                                <X size={24} aria-hidden="true" />
+                                <X size={22} aria-hidden="true" />
                             </button>
                         </div>
 
@@ -151,19 +163,19 @@ export const CampusEventsSlideshow: React.FC<CampusEventsSlideshowProps> = ({
 
                         <div className="kiosk-event-detail-meta">
                             <p>
-                                <CalendarDays size={22} aria-hidden="true" />
+                                <CalendarDays size={20} aria-hidden="true" />
                                 <span>{selectedDate?.fullDate}</span>
                             </p>
                             <p>
-                                <Clock size={22} aria-hidden="true" />
+                                <Clock size={20} aria-hidden="true" />
                                 <span>{selectedEvent.time}</span>
                             </p>
                             <p>
-                                <MapPin size={22} aria-hidden="true" />
+                                <MapPin size={20} aria-hidden="true" />
                                 <span>{selectedEvent.location}</span>
                             </p>
                             <p>
-                                <User size={22} aria-hidden="true" />
+                                <User size={20} aria-hidden="true" />
                                 <span>Organised by {selectedEvent.organizer}</span>
                             </p>
                         </div>
@@ -176,10 +188,17 @@ export const CampusEventsSlideshow: React.FC<CampusEventsSlideshowProps> = ({
                                     setSelectedEvent(null);
                                     onOpenVenueDirections(targetBuilding);
                                 }}
-                                className="kiosk-btn-fill"
+                                className="rmk-btn-primary"
                             >
-                                <Navigation size={22} aria-hidden="true" />
+                                <Navigation size={18} aria-hidden="true" />
                                 <span>Get venue directions</span>
+                            </button>
+                            <button
+                                type="button"
+                                onClick={() => setSelectedEvent(null)}
+                                className="rmk-btn-secondary"
+                            >
+                                Close
                             </button>
                         </div>
                     </div>
